@@ -36,6 +36,11 @@ jobs:
             qnet_cache.json
           key: api-cache-${{ github.run_id }}
           restore-keys: api-cache-
+      - name: AI 답변 집계 받기
+        if: github.event_name != 'push'
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+        run: python genrank.py
       - name: 데이터 받기
         if: github.event_name != 'push'
         env:
