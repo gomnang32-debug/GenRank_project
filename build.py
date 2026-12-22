@@ -13,7 +13,7 @@ MIN_N = 10                                        #이보다 적으면 '자료 �
 SMALL_N = 30                                      #이보다 적으면 '표본 적음' 표시
 LIST_MAX = 60                                     #나이대 목록에 넣을 최대 개수 (나머지는 검색·상세에서)
 SHOW = 12                                         #처음에 보여 줄 카드 수
-INDEX_CUT = 1.3                                   #평균 대비 이 배수 이상이면 '유독 많이 봄'
+INDEX_CUT = 1.3                                   #평균 대비 이 배수 이상이면 '평균의 N배' 표시
 GENRANK_PAGE = "https://www.genrank.com/ko-kr/c/activities-learning"
 QNET_PAGE = "https://www.q-net.or.kr/"
 OUT = "site"
@@ -200,6 +200,26 @@ def ai_label(c, total):
     return f"{c['ai_rank']}위"
 
 
+def gap_view(c, p, total, n_rows):
+    #AI 언급 순위와 실제 취득 순위를 한 줄 위에 점 두 개로 (로그 눈금, 1위가 왼쪽)
+    import math
+    top = max(total, n_rows, 2) + 1
+    pos = lambda k: round(math.log(k) / math.log(top) * 100, 1)
+    ai = c["ai_rank"]
+    if ai is None:
+        verdict, cls = "AI 답변에 없음 · 실제로는 많이 땀", "low"
+    elif ai - p >= 10:
+        verdict, cls = "실제 취득 순위가 더 높음 · AI가 덜 주목", "low"
+    elif p - ai >= 10:
+        verdict, cls = "AI 언급 순위가 더 높음 · AI가 더 주목", "high"
+    else:
+        verdict, cls = "AI 언급과 실제 취득이 비슷", "same"
+    ai_dot = (f"<i class='d ai' style='left:{pos(ai)}%' title='AI 언급 {ai}위'></i>" if ai
+              else "<i class='d ai none' style='left:100%' title='AI 언급 없음'></i>")
+    return (f"<div class='gap {cls}'><div class='track'><i class='d real' style='left:{pos(p)}%' title='실제 취득 {p}위'></i>{ai_dot}</div>"
+            f"<p class='gv'>{verdict}</p></div>")
+
+
 def card(c, age, r, base, total, data, dark=False):
     n = recv(c, age)
     p = r["rank"][c["name"]]
@@ -228,6 +248,7 @@ def card(c, age, r, base, total, data, dark=False):
             f"<dl class='stats'><div class='{ai_cls}'><dt>AI 언급 순위</dt><dd class='num'>{ai_label(c, total)}{delta_html(c)}</dd></div>"
             f"<div><dt>취득 순위</dt><dd class='num'>{p}위</dd></div>"
             f"<div><dt>1위 대비</dt><dd class='num'>{round(n / lead * 100)}%</dd></div></dl>"
+            f"{gap_view(c, p, total, len(r['rows']))}"
             f"<div class='cfoot'>{''.join(tags)}</div></li>")
 
 
@@ -235,6 +256,11 @@ def bubbles(top):
     marks = "".join(f"<i class='{'on' if ai_in(c) else ''}' title='취득 {i}위 {esc(c['name'])}'></i>"
                     for i, c in enumerate(top, 1))
     return f"<span class='marks' aria-hidden='true'>{marks}</span>"
+
+
+def when_note(data):
+    return (f"<p class='when'>AI 언급 데이터는 {esc(data['week'][:4])}년 {int(data['week'][5:7])}월 {int(data['week'][8:])}일 측정 주 기준이고, "
+            f"실제 취득 데이터는 {esc(data['stat_year'])}년 통계입니다. 서로 다른 시점의 데이터를 비교한 참고 지표입니다.</p>")
 
 
 def intro():
@@ -311,6 +337,7 @@ def panel(data, age, r, base, hidden):
             f"<SHEET></div><SPLIT><div class='panel' data-age='{esc(age)}'{' hidden' if hidden else ''}>"
             f"<section class='listsec'><div class='sechead'><div><h2>{who(age)} 취득자 많은 자격증 상위 {len(rows)}개</h2>"
             f"<p class='src'>실제 취득: 한국산업인력공단 {data['stat_year']}년 · AI 언급: GenRank.com 측정 주 {esc(data['week'])}</p></div>{toolbar()}</div>"
+            f"<p class='legend2'><span><i class='real'></i>실제 취득 순위</span><span><i class='ai'></i>AI 언급 순위</span><span>왼쪽일수록 높은 순위</span></p>"
             f"<ol class='grid' data-show='{SHOW}'>{cards or '<li class=empty>이 나이대 취득 통계가 부족합니다.</li>'}</ol>"
             f"<p class='empty nohit' hidden>검색한 자격증이 이 나이대 목록에 없습니다.</p>{more}"
             + f"</section>{none}</div>")
@@ -397,7 +424,7 @@ def home(data):
              for age in [ALL] + data["age_groups"]]
     upper, lower = "".join(p[0] for p in parts), "".join(p[1] for p in parts)
     #순서: 소개 → 나이대 → 결론·채점표(이 서비스만의 결과) → 질문 공개 → 내 상황 → 주간 변화 → 전체 목록 → 기준
-    body = (f"{intro()}{tabs(data, results, default)}<div class='dday' id='dday' hidden></div>"
+    body = (f"{intro()}{when_note(data)}{tabs(data, results, default)}<div class='dday' id='dday' hidden></div>"
             f"{upper}{asked(data)}{situation(data)}{weekly(data)}{lower}{method(data)}")
     r = results[default]
     desc = (f"AI 답변에 자주 등장한 자격증과 실제 취득 순위를 10대부터 80대까지 나이대별로 비교합니다. "
@@ -562,6 +589,44 @@ def dist(data, c, ranks):
     return out, peak
 
 
+def clean_rounds(rounds):
+    #같은 회차가 추가접수로 두 번 오면 먼저 연 접수만, 날짜 순서가 맞지 않는 값은 버림
+    by = {}
+    for s in rounds:
+        k = s.get("round")
+        if k not in by or (s.get("recv_start") or "") < (by[k].get("recv_start") or ""):
+            by[k] = dict(s)
+    out = []
+    for s in by.values():
+        rs, re_, es, ee, rr = (s.get(k) for k in ("recv_start", "recv_end", "exam_start", "exam_end", "result"))
+        if rs and re_ and re_ < rs:
+            continue
+        if re_ and es and es < re_:
+            continue
+        if ee and es and ee < es:
+            s["exam_end"] = None
+        if rr and rr < (s.get("exam_end") or es or ""):
+            s["result"] = None                    #상시(CBT)처럼 시험 기간 안에 발표가 섞이면 표시하지 않음
+        out.append(s)
+    return sorted(out, key=lambda s: s.get("recv_start") or s.get("exam_start") or "")
+
+
+def stage(s, today):
+    #회차 상태: 접수 예정·접수 중·시험 예정·시험 기간·발표 대기·종료
+    rs, re_, es, ee, rr = (s.get(k) or "" for k in ("recv_start", "recv_end", "exam_start", "exam_end", "result"))
+    if rs and today < rs:
+        return "접수 예정"
+    if rs and today <= (re_ or rs):
+        return "접수 중"
+    if es and today < es:
+        return "접수 종료 · 시험 예정"
+    if es and today <= (ee or es):
+        return "시험 기간"
+    if rr and today < rr:
+        return "발표 대기"
+    return "종료"
+
+
 def detail(data, c, ranks):
     total = data["ai_total"]
     rows, peak = dist(data, c, ranks)
@@ -569,24 +634,33 @@ def detail(data, c, ranks):
     trend_html = (" → ".join(f"<span class='num'>{esc(t['week'][5:].replace('-', '.'))}</span> {t['rank']}위" for t in trend[-4:])
                   if len(trend) > 1 else "순위 기록이 2주 이상 쌓이면 보여 줍니다.")
     today = date.today().isoformat()
-    upcoming = [s for s in c["schedule"] if (s.get("exam_end") or s.get("exam_start") or s.get("recv_start") or "") >= today]
+    rounds = [r for r in clean_rounds(c["schedule"]) if stage(r, today) != "종료"]
+    grade_name = grade(c["name"])
     tickets = ""
-    for i, s in enumerate(upcoming[:4]):
-        payload = esc(json.dumps({"name": c["name"], **s}, ensure_ascii=False))
-        exam = f"{s.get('exam_start') or '?'}" + (f" ~ {s['exam_end']}" if s.get("exam_end") else "")
+    for i, r in enumerate(rounds[:3]):
+        payload = esc(json.dumps({"name": c["name"], **r}, ensure_ascii=False))
+        exam = f"{r.get('exam_start') or '?'}" + (f" ~ {r['exam_end']}" if r.get("exam_end") else "")
+        st = stage(r, today)
+        can_cal = st in ("접수 예정", "접수 중")
         tickets += (f"<li class='ticket{' dark' if i == 0 else ''}'>"
-                    f"<div class='ttop'><span class='round'>{esc(s['round'])}</span>"
-                    f"<b class='dd num' data-start='{esc(s.get('recv_start') or '')}' data-end='{esc(s.get('recv_end') or '')}'></b></div>"
-                    f"<dl><div><dt>원서접수</dt><dd class='num'>{esc(s.get('recv_start') or '?')} ~ {esc(s.get('recv_end') or '?')}</dd></div>"
-                    f"<div><dt>시험</dt><dd class='num'>{esc(exam)}</dd></div>"
-                    + (f"<div><dt>합격 발표</dt><dd class='num'>{esc(s['result'])}</dd></div>" if s.get("result") else "")
-                    + f"</dl><div class='acts'><a class='btn' href='{esc(gcal(c, s))}' target='_blank' rel='noopener'>구글 캘린더</a>"
-                    f"<button class='btn ghost ics' data-s='{payload}'>캘린더 파일 · 3일 전 알림</button></div></li>")
+                    f"<div class='ttop'><span class='round'>{esc(r['round'])}</span>"
+                    f"<b class='dd num' data-start='{esc(r.get('recv_start') or '')}' data-end='{esc(r.get('recv_end') or '')}' "
+                    f"data-exam='{esc(r.get('exam_start') or '')}' data-examend='{esc(r.get('exam_end') or '')}'>{esc(st)}</b></div>"
+                    f"<dl><div><dt>필기 원서접수</dt><dd class='num'>{esc(r.get('recv_start') or '?')} ~ {esc(r.get('recv_end') or '?')}</dd></div>"
+                    f"<div><dt>필기시험</dt><dd class='num'>{esc(exam)}</dd></div>"
+                    + (f"<div><dt>필기 발표</dt><dd class='num'>{esc(r['result'])}</dd></div>" if r.get("result") else "")
+                    + "</dl>"
+                    + (f"<div class='acts'><a class='btn' href='{esc(gcal(c, r))}' target='_blank' rel='noopener'>구글 캘린더</a>"
+                       f"<button class='btn ghost ics' data-s='{payload}'>캘린더 파일 · 3일 전 알림</button></div>" if can_cal else "")
+                    + "</li>")
     if not tickets:
-        tickets = f"<li class='empty'>다가오는 시험 일정을 받지 못했습니다. <a href='{QNET_PAGE}'>큐넷</a>에서 확인하세요.</li>"
+        tickets = (f"<li class='empty'>올해 남은 회차가 없고 다음 해 일정은 아직 발표 전입니다. "
+                   f"<a href='{QNET_PAGE}' target='_blank' rel='noopener'>큐넷</a>에서 확인하세요.</li>")
+    sched_note = (f"<p class='src'>한국산업인력공단 시험일정 공공데이터의 {esc(grade_name)} 등급 필기 일정입니다. "
+                  f"종목마다 시행 회차가 다를 수 있으니 접수 전 <a href='{QNET_PAGE}' target='_blank' rel='noopener'>큐넷</a>에서 확인하세요.</p>")
     if peak:
-        lede = (f"{esc(peak)}{josa(peak, '이', '가')} 가장 많이 봅니다. {data['stat_year']}년 <b class='num'>{recv(c, peak):,}</b>명, "
-                f"전체 취득의 {(c['ages'][peak].get('share') or 0)}%.")
+        lede = (f"나이대별로 보면 {esc(peak)}{josa(peak, '이', '가')} 가장 많이 땄습니다. {data['stat_year']}년 {esc(peak)} 취득자 <b class='num'>{recv(c, peak):,}</b>명으로 "
+                f"전체 취득자의 {(c['ages'][peak].get('share') or 0)}%를 차지합니다.")
     else:
         lede = "나이대별 취득 통계가 없습니다."
     ai_pill = (f"<span class='pill hit'>AI 언급 {c['ai_rank']}위</span>" if ai_in(c)
@@ -600,12 +674,12 @@ def detail(data, c, ranks):
 <a class="btn ghost" href="../compare.html?a={esc(c['code'])}">다른 자격증과 비교</a>
 <button class="btn ghost share">링크 복사</button></div>
 <h2>AI 언급 순위 변화</h2><p class="trend">{trend_html}</p>
-<p class="rule"><a href="{esc(gr_link(c))}">GenRank.com 원본 보기</a></p></section>
+<p class="rule"><a href="{esc(gr_link(c))}">GenRank.com 원본 보기</a></p>{when_note(data)}</section>
 <section class="box"><h2>나이대별 {esc(data['stat_year'])}년 취득</h2>
 <p class="rule">막대는 나이대별 취득자 수, 순위는 그 나이대 안에서 이 시험의 취득 순위입니다.</p>
 <ol class="dist"><li class="dh"><span>나이</span><span>취득자</span><span></span><span>순위</span><span></span></li>{rows}</ol>
 <p class="src">출처: 한국산업인력공단 국가자격취득자 현황 ({esc(data['stat_year'])}년, 최종 합격해 자격을 딴 사람 수)</p></section>
-<section class="box wide"><h2>다가오는 시험</h2><ul class="tickets">{tickets}</ul></section>
+<section class="box wide"><h2>다가오는 시험</h2><ul class="tickets">{tickets}</ul>{sched_note}</section>
 </div>"""
     a = c["ages"].get("20대") or {}
     desc = (f"{c['name']}: 20대 취득 {a['recv']:,}명, {ai_text(c, total)}. 10대~80대 나이대별 취득 통계와 다음 시험 일정."
@@ -633,7 +707,7 @@ def compare_page(data):
 <label><span>기준 나이대</span><select id="cage">{ages}</select></label></div>
 <div class="cmp" id="cmp"><p class="empty">비교할 자격증 두 개를 골라 주세요.</p></div>
 <noscript><p class="notice">비교 화면은 자바스크립트가 켜져 있어야 보입니다.</p></noscript>
-<p class="src">실제 취득: 한국산업인력공단 {esc(data['stat_year'])}년 · AI 언급: GenRank.com 측정 주 {esc(data['week'])}</p>"""
+{when_note(data)}"""
     return page(f"두 자격증 비교 · {TITLE}", "자격증 두 개의 나이대별 취득자, AI 언급 순위, 다음 접수일 비교",
                 "compare.html", body, data, "compare.html")
 

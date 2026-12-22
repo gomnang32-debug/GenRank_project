@@ -141,10 +141,13 @@
 
   //수험표 D-day
   document.querySelectorAll('.ticket .dd').forEach(function (b) {
-    var s = b.dataset.start, e = b.dataset.end;
-    if (!s) return;
-    var d = daysUntil(s);
-    b.textContent = d > 0 ? '접수 D-' + d : (e && daysUntil(e) >= 0 ? '지금 접수 중' : '접수 마감');
+    //빌드한 날이 아니라 보는 날 기준으로 상태를 다시 계산
+    var s = b.dataset.start, e = b.dataset.end || s, x = b.dataset.exam, xe = b.dataset.examend || x;
+    if (s && daysUntil(s) > 0) b.textContent = '접수 D-' + daysUntil(s);
+    else if (s && daysUntil(e) >= 0) b.textContent = '접수 중 · 마감 D-' + daysUntil(e);
+    else if (x && daysUntil(x) > 0) b.textContent = '접수 종료 · 시험 D-' + daysUntil(x);
+    else if (x && daysUntil(xe) >= 0) b.textContent = '시험 기간';
+    else b.textContent = '종료';
   });
 
   //캘린더 파일
@@ -239,7 +242,7 @@
         top.append(ico, rk, btn);
         var a = el('a', 'cname', c.name); a.href = 'cert/' + code + '.html';
         var facts = el('ul', 'facts');
-        facts.append(el('li', null, s ? '원서접수 ' + s.recv_start + ' ~ ' + (s.recv_end || '') : '다가오는 접수 일정 없음'));
+        facts.append(el('li', null, s ? '원서접수 ' + s.recv_start + ' ~ ' + (s.recv_end || '') : '다음 접수 일정 발표 전'));
         if (s && s.exam_start) facts.append(el('li', null, '시험 ' + s.exam_start));
         if (c.recv) facts.append(el('li', null, '20대 접수 ' + c.recv.toLocaleString() + '명'));
         var foot = el('div', 'cfoot'), pill = el('span', 'pill ' + (c.ai && c.ai <= 50 ? 'hit' : 'miss'), c.ai ? 'AI 언급 ' + c.ai + '위' : 'AI 언급 없음');
@@ -284,7 +287,16 @@
         var why = [age + ' 취득 ' + r.a.rank + '위', aiText(r.c)];
         if (r.a.rate != null) why.push('합격률 ' + r.a.rate + '%');
         main.append(el('small', null, why.join(' · ')));
-        var when = el('span', 'swhen', r.s ? (daysUntil(r.s.recv_start) > 0 ? '접수 D-' + daysUntil(r.s.recv_start) : '접수 중') : '일정 미정');
+        //추천 근거: 또래 취득 순위와 AI 언급 순위를 함께 읽어 한 줄로
+        var reason;
+        var who = age === '전체' ? '사람들이' : age + '가';
+        if (!r.c.ai) reason = who + ' ' + r.a.rank + '번째로 많이 딴 자격증인데 AI 답변에는 나오지 않습니다.';
+        else if (r.c.ai - r.a.rank >= 10) reason = '또래 취득은 ' + r.a.rank + '위로 높지만 AI 언급은 ' + r.c.ai + '위라 AI 답변만 보면 놓치기 쉽습니다.';
+        else if (r.a.rank - r.c.ai >= 10) reason = 'AI는 ' + r.c.ai + '위로 자주 언급하지만 또래 취득은 ' + r.a.rank + '위입니다.';
+        else reason = 'AI 답변에도 자주 나오고(' + r.c.ai + '위) 또래도 많이 땁니다(' + r.a.rank + '위).';
+        if (pick.group) reason = pick.group + ' 분야 · ' + reason;
+        main.append(el('span', 'sreason', reason));
+        var when = el('span', 'swhen', r.s ? (daysUntil(r.s.recv_start) > 0 ? '접수 D-' + daysUntil(r.s.recv_start) : '접수 중') : '다음 일정 발표 전');
         var badge = (!r.c.ai || r.c.ai > 50) ? el('span', 'tag flag2', 'AI 답변엔 잘 안 나옴') : null;
         a.append(no, main);
         if (badge) a.append(badge);
@@ -335,7 +347,7 @@
         bars.append(li);
       });
       d.append(el('h3', null, '나이대별 취득'), bars);
-      d.append(el('p', 'rule', s ? '다음 원서접수 ' + s.recv_start + ' (' + label(s) + ')' : '다가오는 접수 일정 없음'));
+      d.append(el('p', 'rule', s ? '다음 원서접수 ' + s.recv_start + ' (' + label(s) + ')' : '다음 접수 일정 발표 전'));
       return d;
     }
     function draw() {
@@ -346,7 +358,19 @@
       loadCerts(function (all) {
         if (!all) { box.innerHTML = '<p class="empty">자격증 정보를 불러오지 못했습니다.</p>'; return; }
         box.innerHTML = '';
-        box.append(col(A.value, all, G.value, B.value), col(B.value, all, G.value, A.value));
+        //한 줄 결론: 취득자 수와 AI 언급 순위를 각각 비교
+        var a = all[A.value], b = all[B.value], g = G.value;
+        var na = ((a.ages[g] || {}).n || 0), nb = ((b.ages[g] || {}).n || 0);
+        var line = '';
+        if (na && nb && na !== nb) {
+          var big = na > nb ? a : b, small = na > nb ? b : a, r = Math.max(na, nb) / Math.min(na, nb);
+          line = g + ' 취득자는 ' + big.name + '가 ' + (r >= 1.95 ? r.toFixed(1) + '배' : Math.abs(na - nb).toLocaleString() + '명') + ' 더 많습니다. ';
+        }
+        if (a.ai && b.ai) line += 'AI 언급 순위는 ' + (a.ai < b.ai ? a.name : b.name) + '가 더 높습니다(' + Math.min(a.ai, b.ai) + '위 대 ' + Math.max(a.ai, b.ai) + '위).';
+        else if (a.ai || b.ai) line += 'AI 답변에는 ' + (a.ai ? a.name : b.name) + '만 나옵니다.';
+        else line += '두 자격증 모두 AI 답변에는 나오지 않습니다.';
+        var sum = el('p', 'cmpline', line); sum.style.gridColumn = '1 / -1';
+        box.append(sum, col(A.value, all, G.value, B.value), col(B.value, all, G.value, A.value));
       });
     }
     [A, B, G].forEach(function (x) { x.addEventListener('change', draw); });
