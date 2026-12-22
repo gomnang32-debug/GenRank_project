@@ -8,6 +8,11 @@
   function put(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
   function getSaved() { try { return JSON.parse(get(KEY, '[]')); } catch (e) { return []; } }
 
+  function iga(w, bare) {  //받침에 맞는 이/가 (괄호는 빼고 판단)
+    if (bare) return w;
+    var k = w.replace(/\(.*\)$/, '').slice(-1).charCodeAt(0);
+    return w + (k >= 0xAC00 && k <= 0xD7A3 && (k - 0xAC00) % 28 ? '이' : '가');
+  }
   function toast(text) {
     var t = document.createElement('div');
     t.className = 'toast'; t.textContent = text;
@@ -43,7 +48,7 @@
       b.setAttribute('aria-pressed', on);
       if (b.classList.contains('btn')) b.textContent = on ? '보관함에 있음' : '보관함에 넣기';
     });
-    ['savedCount', 'fabCount'].forEach(function (id) { var n = document.getElementById(id); if (n) n.textContent = saved.length || ''; });
+    var n = document.getElementById('savedCount'); if (n) n.textContent = saved.length || '';
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('.save');
@@ -53,13 +58,12 @@
     if (i >= 0) saved.splice(i, 1); else saved.push(b.dataset.code);
     if (!put(KEY, JSON.stringify(saved))) { toast('이 브라우저에서는 보관할 수 없습니다.'); return; }
     paint();
-    if (!document.getElementById('savedList')) toast(i >= 0 ? '보관함에서 뺐습니다.' : '보관함에 담았습니다. 왼쪽 책갈피 메뉴에서 볼 수 있어요.');
+    if (!document.getElementById('savedList')) toast(i >= 0 ? '보관함에서 뺐습니다.' : '보관함에 담았습니다.');
     if (document.getElementById('savedList')) showSaved();
   });
 
   //나이대 탭 (주소 ?age= → 지난 선택 → 기본값 순)
   var radios = document.querySelectorAll('.tabs input[name=age]');
-  function current() { return document.querySelector('.panel:not([hidden])'); }
   function choose(age, push) {
     var r = document.querySelector('.tabs input[value="' + age + '"]');
     if (!r || r.disabled) return false;
@@ -125,12 +129,6 @@
     if (!(want && choose(want, false)) && !(last && choose(last, false))) {
       var on = document.querySelector('.tabs input:checked'); if (on) choose(on.value, false);
     }
-    function toSheet() {
-      if (location.hash !== '#sheet') return;
-      var p = current(), sh = p && p.querySelector('.sheet');
-      if (sh) sh.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-    window.addEventListener('hashchange', toSheet); setTimeout(toSheet, 50);
     document.querySelectorAll('.omr a').forEach(function (a) {
       a.addEventListener('click', function (e) {
         e.preventDefault();
@@ -233,21 +231,14 @@
       saved.forEach(function (code) {
         var c = all[code];
         if (!c) return;
-        var s = nextRound(c), li = el('li', 'card' + (list.children.length ? '' : ' dark'));
-        var top = el('div', 'ctop'), ico = el('span', 'ico t1', c.name.charAt(0));
-        if (/기사$/.test(c.name) && !/기능사$/.test(c.name)) ico.className = 'ico t2';
-        else if (!/기능사$/.test(c.name)) ico.className = 'ico t3';
-        var rk = el('span', 'rk num', s ? label(s) : '일정 없음');
-        var btn = el('button', 'save'); btn.dataset.code = code; btn.setAttribute('aria-label', c.name + ' 보관');
-        top.append(ico, rk, btn);
+        var s = nextRound(c), li = el('li', 'card');
+        var top = el('div', 'ctop'), rk = el('span', 'rk num', s ? label(s) : '일정 확인 필요');
+        var btn = el('button', 'save'); btn.dataset.code = code; btn.setAttribute('aria-label', c.name + ' 보관함에서 빼기');
+        top.append(rk, btn);
         var a = el('a', 'cname', c.name); a.href = 'cert/' + code + '.html';
-        var facts = el('ul', 'facts');
-        facts.append(el('li', null, s ? '원서접수 ' + s.recv_start + ' ~ ' + (s.recv_end || '') : '다음 접수 일정 발표 전'));
-        if (s && s.exam_start) facts.append(el('li', null, '시험 ' + s.exam_start));
-        if (c.recv) facts.append(el('li', null, '20대 접수 ' + c.recv.toLocaleString() + '명'));
-        var foot = el('div', 'cfoot'), pill = el('span', 'pill ' + (c.ai && c.ai <= 50 ? 'hit' : 'miss'), c.ai ? 'AI 언급 ' + c.ai + '위' : 'AI 언급 없음');
-        foot.append(pill);
-        li.append(top, a, facts, foot); list.append(li);
+        var when = el('p', 'bigcap', s ? '원서접수 ' + s.recv_start + ' ~ ' + (s.recv_end || '') : '다음 접수일은 큐넷에서 확인하세요.');
+        var foot = el('p', 'rule', (c.recv ? '20대 취득 ' + c.recv.toLocaleString() + '명 · ' : '') + (c.ai ? 'AI 언급 ' + c.ai + '위' : 'AI 언급 없음'));
+        li.append(top, a, when, foot); list.append(li);
       });
       if (!list.children.length) list.innerHTML = '<li class="empty">보관한 자격증 정보가 이번 주 목록에 없습니다.</li>';
       paint();
@@ -288,18 +279,15 @@
         if (r.a.rate != null) why.push('합격률 ' + r.a.rate + '%');
         main.append(el('small', null, why.join(' · ')));
         //추천 근거: 또래 취득 순위와 AI 언급 순위를 함께 읽어 한 줄로
-        var reason;
-        var who = age === '전체' ? '사람들이' : age + '가';
-        if (!r.c.ai) reason = who + ' ' + r.a.rank + '번째로 많이 딴 자격증인데 AI 답변에는 나오지 않습니다.';
-        else if (r.c.ai - r.a.rank >= 10) reason = '또래 취득은 ' + r.a.rank + '위로 높지만 AI 언급은 ' + r.c.ai + '위라 AI 답변만 보면 놓치기 쉽습니다.';
-        else if (r.a.rank - r.c.ai >= 10) reason = 'AI는 ' + r.c.ai + '위로 자주 언급하지만 또래 취득은 ' + r.a.rank + '위입니다.';
-        else reason = 'AI 답변에도 자주 나오고(' + r.c.ai + '위) 또래도 많이 땁니다(' + r.a.rank + '위).';
+        var reason, peer = age === '전체' ? '사람들이' : '또래가';
+        if (!r.c.ai) reason = peer + ' 많이 땄지만 AI 답변에는 나오지 않습니다.';
+        else if (r.c.ai - r.a.rank >= 10) reason = peer + ' 딴 만큼 AI가 자주 말하지는 않습니다.';
+        else if (r.a.rank - r.c.ai >= 10) reason = 'AI가 말하는 것보다 ' + peer + ' 적게 땄습니다.';
+        else reason = 'AI 언급 순위와 실제 취득 순위가 비슷합니다.';
         if (pick.group) reason = pick.group + ' 분야 · ' + reason;
         main.append(el('span', 'sreason', reason));
-        var when = el('span', 'swhen', r.s ? (daysUntil(r.s.recv_start) > 0 ? '접수 D-' + daysUntil(r.s.recv_start) : '접수 중') : '다음 일정 발표 전');
-        var badge = (!r.c.ai || r.c.ai > 50) ? el('span', 'tag flag2', 'AI 답변엔 잘 안 나옴') : null;
+        var when = el('span', 'swhen', r.s ? (daysUntil(r.s.recv_start) > 0 ? '접수 D-' + daysUntil(r.s.recv_start) : '접수 중') : '');
         a.append(no, main);
-        if (badge) a.append(badge);
         a.append(when); li.append(a); list.append(li);
       });
     });
@@ -347,7 +335,7 @@
         bars.append(li);
       });
       d.append(el('h3', null, '나이대별 취득'), bars);
-      d.append(el('p', 'rule', s ? '다음 원서접수 ' + s.recv_start + ' (' + label(s) + ')' : '다음 접수 일정 발표 전'));
+      d.append(el('p', 'rule', s ? '다음 원서접수 ' + s.recv_start + ' (' + label(s) + ')' : '다음 접수일은 큐넷에서 확인하세요.'));
       return d;
     }
     function draw() {
@@ -364,9 +352,9 @@
         var line = '';
         if (na && nb && na !== nb) {
           var big = na > nb ? a : b, small = na > nb ? b : a, r = Math.max(na, nb) / Math.min(na, nb);
-          line = g + ' 취득자는 ' + big.name + '가 ' + (r >= 1.95 ? r.toFixed(1) + '배' : Math.abs(na - nb).toLocaleString() + '명') + ' 더 많습니다. ';
+          line = g + ' 취득자는 ' + iga(big.name) + ' ' + iga(small.name, 1) + '보다 ' + Math.abs(na - nb).toLocaleString() + '명 많습니다' + (r >= 1.95 ? '(' + r.toFixed(1) + '배)' : '') + '. ';
         }
-        if (a.ai && b.ai) line += 'AI 언급 순위는 ' + (a.ai < b.ai ? a.name : b.name) + '가 더 높습니다(' + Math.min(a.ai, b.ai) + '위 대 ' + Math.max(a.ai, b.ai) + '위).';
+        if (a.ai && b.ai) line += 'AI 언급 순위는 ' + iga(a.ai < b.ai ? a.name : b.name) + ' 더 높습니다(' + Math.min(a.ai, b.ai) + '위 대 ' + Math.max(a.ai, b.ai) + '위).';
         else if (a.ai || b.ai) line += 'AI 답변에는 ' + (a.ai ? a.name : b.name) + '만 나옵니다.';
         else line += '두 자격증 모두 AI 답변에는 나오지 않습니다.';
         var sum = el('p', 'cmpline', line); sum.style.gridColumn = '1 / -1';
