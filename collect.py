@@ -97,7 +97,7 @@ def get_genrank(key):
         res = json.loads(fetch(f"{GENRANK}/categories/{CATEGORY}/questions?language=ko", head))
         for q in res.get("questions", []):
             text = q.get("text") or q.get("question") or q.get("title")
-            if text:
+            if text and q.get("status", "active") == "active":
                 questions.append(text)
     except (RuntimeError, ValueError) as e:
         print(f"  질문 목록을 못 받음: {e}")

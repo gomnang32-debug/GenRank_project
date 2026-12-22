@@ -43,10 +43,10 @@ def main():
     key = need("GENRANK_API_KEY")
     listed = call(key, f"/categories/{CATEGORY}/questions").get("questions") or []
     for q in listed:
-        print(f"  {q['status']:8} 공개={((q.get('gate') or {}).get('published'))} {q.get('weeks_measured')}주 {q['slug']} | {q['text']}")
+        print(f"  {q['status']:8} {q.get('weeks_measured')}주 {q['slug']} | {q['text']}")
     out = {"questions": []}
     for q in listed:
-        if q["status"] != "active" or not (q.get("gate") or {}).get("published"):
+        if q["status"] != "active":               #폐기된 질문은 순위에 들어가지 않음
             continue
         try:
             out["questions"].append(question(key, q["slug"]))
