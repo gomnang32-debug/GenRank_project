@@ -46,7 +46,8 @@ GenRank.com이 여러 AI에게 물어 모은 자격증 언급 순위와, 한국�
 ```
 collect.py   API를 불러 Supabase와 data/data.json에 저장 (실패하면 지난 데이터를 지킴)
 db.py        Supabase(PostgREST) 읽기·쓰기
-build.py     data/data.json으로 site/ 아래 정적 페이지 생성
+genrank.py   질문별·AI별 집계와 지난 순위를 data/genrank.json에 저장
+build.py     두 JSON으로 site/ 아래 정적 페이지 생성
 static/      화면 CSS, JS, 기본 공유 이미지
 data/        data.json (collect.py가 만드는 이번 주 스냅숏)
 site/        배포되는 결과물
