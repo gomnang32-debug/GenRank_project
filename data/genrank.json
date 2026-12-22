@@ -1,0 +1,4259 @@
+{
+ "questions": [
+  {
+   "slug": "learning-best-general",
+   "text": "직장인이 따 두면 좋은 자격증 추천해 줘",
+   "week": "2026-12-20",
+   "from": "2026-11-29",
+   "to": "2026-12-20",
+   "models": [
+    {
+     "id": "anthropic/claude-haiku-5.5",
+     "name": "Claude Haiku 5.5",
+     "weight": 0.19
+    },
+    {
+     "id": "google/gemini-3.5-flash-lite",
+     "name": "Gemini 3.5 Flash-Lite",
+     "weight": 0.16
+    },
+    {
+     "id": "openai/gpt-6-luna",
+     "name": "GPT-6 Luna",
+     "weight": 0.25
+    },
+    {
+     "id": "serpapi/google-ai-overview",
+     "name": "Google AI Overviews",
+     "weight": 0.09
+    },
+    {
+     "id": "serpapi/naver-ai-mode",
+     "name": "Naver AI Tab",
+     "weight": 0.08
+    },
+    {
+     "id": "serpapi/naver-ai-overview",
+     "name": "Naver AI Briefing",
+     "weight": 0.23
+    }
+   ],
+   "trials": {
+    "anthropic/claude-haiku-5.5": 4,
+    "google/gemini-3.5-flash-lite": 4,
+    "openai/gpt-6-luna": 4,
+    "serpapi/bing-copilot": 1,
+    "serpapi/google-ai-mode": 1,
+    "serpapi/google-ai-overview": 4,
+    "serpapi/naver-ai-mode": 4,
+    "serpapi/naver-ai-overview": 4
+   },
+   "names": {
+    "029b47c3-310b-45dc-affe-ddbc80b0841b": {
+     "name": "무역영어 1급",
+     "slug": "무역영어-1급"
+    },
+    "0e1b3450-75aa-44f2-8212-34d9e79dc343": {
+     "name": "SQLD",
+     "slug": "sqld-sql-developer-certification"
+    },
+    "0e2a5604-e0a7-43e0-8920-f69d38681be2": {
+     "name": "전산세무 2급",
+     "slug": "전산세무-2급"
+    },
+    "260c7f31-ab55-4556-bfe5-0dec10bbfcd7": {
+     "name": "무역영어 2급",
+     "slug": "무역영어-2급"
+    },
+    "2e85fdfb-b560-4572-8393-30f27e5775a7": {
+     "name": "컴퓨터활용능력 2급",
+     "slug": "컴퓨터활용능력-2급"
+    },
+    "31b65868-7287-4c02-9803-996f6d65673d": {
+     "name": "디지털 마케팅 관련 자격증",
+     "slug": "디지털-마케팅-관련-자격증"
+    },
+    "3385745a-5514-4cbf-bdaf-1fc118bd83ee": {
+     "name": "TOEIC Speaking (토익스피킹)",
+     "slug": "toeic-speaking-토익스피킹"
+    },
+    "3a4d4187-1efe-43d9-88fc-30d9670d932e": {
+     "name": "전기기사",
+     "slug": "전기기사"
+    },
+    "44e1304c-0db4-4608-a159-9ef8bbd5c5eb": {
+     "name": "GA4 자격증",
+     "slug": "ga4-자격증"
+    },
+    "49f23d0e-e541-4c1b-831c-540300bebc8d": {
+     "name": "소방안전관리자 (1급, 2급)",
+     "slug": "소방안전관리자-1급-2급"
+    },
+    "4a9bcb6e-2d41-485f-a471-773a0b2ec9a1": {
+     "name": "한국사능력검정시험",
+     "slug": "한국사능력검정시험"
+    },
+    "555e49b1-1be9-4286-96d7-feb3525fbc4b": {
+     "name": "빅데이터분석기사",
+     "slug": "빅데이터분석기사"
+    },
+    "55f0d189-b66d-4483-8019-292ea49a49c1": {
+     "name": "재경관리사",
+     "slug": "재경관리사"
+    },
+    "59a17844-2bd7-4010-a52c-8aab1d22e4d5": {
+     "name": "오픽",
+     "slug": "오픽"
+    },
+    "72685f12-b9ef-4572-a4e7-d6d02af783fc": {
+     "name": "무역영어 3급",
+     "slug": "무역영어-3급"
+    },
+    "7a98c957-d09f-4896-8edc-2a64bc13254d": {
+     "name": "사회복지사",
+     "slug": "사회복지사"
+    },
+    "8e06c7b5-055d-40bb-9fc4-f687e98ba11e": {
+     "name": "직업상담사 2급",
+     "slug": "직업상담사-2급"
+    },
+    "92ead3df-828a-4f4e-8b92-615f75c91563": {
+     "name": "MOS",
+     "slug": "mos"
+    },
+    "99e70ae0-8e85-4b2c-b4eb-bb51759d68db": {
+     "name": "공인중개사",
+     "slug": "공인중개사"
+    },
+    "a0c371ba-9d48-4488-aaff-b4d183d2e6cb": {
+     "name": "산업안전기사",
+     "slug": "산업안전기사"
+    },
+    "bb0a1007-d330-4eb0-846f-124ead60a3cf": {
+     "name": "컴퓨터활용능력 1급",
+     "slug": "컴퓨터활용능력-1급"
+    },
+    "c979820f-5159-4458-a3b4-4923b176e24e": {
+     "name": "전산세무 자격증",
+     "slug": "전산세무-자격증"
+    },
+    "cb67cc1c-9a35-45e4-9300-84bda5bc9f95": {
+     "name": "FAT 1급",
+     "slug": "fat-1급"
+    },
+    "ccc9810c-0108-4b08-931c-716864f2bed7": {
+     "name": "ADsP (데이터분석 준전문가)",
+     "slug": "adsp-데이터분석-준전문가"
+    },
+    "ce0f4d3f-dd6f-467e-8380-204451834375": {
+     "name": "TAT 2급",
+     "slug": "tat-2급"
+    },
+    "e440af78-789d-458b-8334-f03988239e3a": {
+     "name": "ERP정보관리사",
+     "slug": "erp정보관리사"
+    },
+    "e8b10c33-e1f7-4e42-b1a2-cf428db1549c": {
+     "name": "전산회계 자격증",
+     "slug": "전산회계-자격증"
+    },
+    "f20efe99-7ff8-4d56-885b-91174e08868c": {
+     "name": "전산회계 1급",
+     "slug": "전산회계-1급"
+    },
+    "f89247ec-579a-49af-8f3d-7fbe89e0c36f": {
+     "name": "정보처리기사",
+     "slug": "정보처리기사"
+    },
+    "f984c07e-60fb-4d90-b491-20b3431b9ca7": {
+     "name": "컴퓨터활용능력 자격증",
+     "slug": "컴퓨터활용능력-자격증"
+    },
+    "1e5ac3bb-7e26-4911-ae6a-b3465564e61f": {
+     "name": "위험물산업기사",
+     "slug": "위험물산업기사"
+    },
+    "291a8917-f650-4e7d-96f0-47363c7a3d37": {
+     "name": "TAT 자격시험",
+     "slug": "tat-자격시험"
+    },
+    "2e0d7d31-83fa-4680-af36-e21424a79c4b": {
+     "name": "소방설비기사",
+     "slug": "소방설비기사"
+    },
+    "332f40a7-e9bb-49a8-a6cc-ee364430bb01": {
+     "name": "검색광고마케터 1급",
+     "slug": "검색광고마케터-1급"
+    },
+    "3a99803a-ec11-43ca-9be0-43ceb6650da8": {
+     "name": "MOS(마이크로소프트 오피스 스페셜리스트)",
+     "slug": "mos-마이크로소프트-오피스-스페셜리스트"
+    },
+    "4464132a-e5b6-4136-a651-7fabb7015a21": {
+     "name": "전산세무 1급",
+     "slug": "전산세무-1급"
+    },
+    "47814bbb-d4a0-4088-8bf2-e49e49ba70be": {
+     "name": "투자자산운용사",
+     "slug": "투자자산운용사"
+    },
+    "53ec05e7-880c-40c5-b61f-46f6fe9ea8a7": {
+     "name": "FAT 자격증",
+     "slug": "fat-자격증"
+    },
+    "5bc122e5-bd4c-49dd-a452-fb92efcc85f1": {
+     "name": "AFPK",
+     "slug": "afpk"
+    },
+    "611ed6fc-581d-4458-9e00-f51ad1898f73": {
+     "name": "토익",
+     "slug": "토익"
+    },
+    "64b49346-c766-4e3d-8a87-1ea5d6169295": {
+     "name": "국제무역사 1급",
+     "slug": "국제무역사-1급"
+    },
+    "6ddd1d49-12d8-4db1-a32a-ceafaef8d98f": {
+     "name": "건설안전기사",
+     "slug": "건설안전기사"
+    },
+    "704124ee-01a8-4763-96a8-c632db401eb7": {
+     "name": "주택관리사",
+     "slug": "주택관리사"
+    },
+    "769384df-e08c-4765-9210-15f4f37a0fb0": {
+     "name": "전산회계운용사",
+     "slug": "전산회계운용사"
+    },
+    "7c468bdd-fedf-4090-a143-6e859d827fde": {
+     "name": "공조냉동기계기사",
+     "slug": "공조냉동기계기사"
+    },
+    "8460c930-0cd6-4dc6-8708-a7b1b679373e": {
+     "name": "EdrawMind",
+     "slug": "edrawmind"
+    },
+    "a2e9556d-4a3f-4b83-b81d-1a097e796cb1": {
+     "name": "지게차운전기능사",
+     "slug": "지게차운전기능사"
+    },
+    "abcabe2b-e850-4e31-8bbb-cb43073190d9": {
+     "name": "6시그마 BB",
+     "slug": "6시그마-bb"
+    },
+    "b4cc0ba2-2718-499a-89b0-7d64cace884a": {
+     "name": "6시그마 GB",
+     "slug": "6시그마-gb"
+    },
+    "b658d002-2c7c-49b3-afc4-1993057e2684": {
+     "name": "PMP 자격증",
+     "slug": "pmp-자격증"
+    },
+    "b8696a93-7775-4f59-a324-06a9f80b1e1e": {
+     "name": "전기산업기사",
+     "slug": "전기산업기사"
+    },
+    "bd755448-1a03-4adb-93c2-7a50ba24687b": {
+     "name": "전산세무회계",
+     "slug": "전산세무회계"
+    },
+    "c4d7c8fa-1e40-47d5-82bd-36152b2be11e": {
+     "name": "GAIQ",
+     "slug": "gaiq"
+    },
+    "cac08a3a-9957-4b13-ace5-f9d05fdf06f1": {
+     "name": "신용분석사",
+     "slug": "신용분석사"
+    },
+    "cbcbb82f-d44a-4e60-bd1c-74f13903c90e": {
+     "name": "ITQ",
+     "slug": "itq"
+    },
+    "d086f2d6-f221-4b5c-89f7-27a8c82e40bd": {
+     "name": "소방설비기사 (전기)",
+     "slug": "소방설비기사-전기"
+    },
+    "d66133ae-c612-4689-aecd-f62b959f84e7": {
+     "name": "GTQ (그래픽기술자격) 1급",
+     "slug": "gtq-그래픽기술자격-1급"
+    },
+    "e00f5678-9623-4b7d-91e3-c3c7c74d3e3e": {
+     "name": "전산회계 2급",
+     "slug": "전산회계-2급"
+    },
+    "e503242a-5cab-444e-be6b-f8cd323277b5": {
+     "name": "요양보호사",
+     "slug": "요양보호사"
+    },
+    "f4028b89-9aa8-44ce-97a1-c7a7325d091b": {
+     "name": "소방설비기사 (기계)",
+     "slug": "소방설비기사-기계"
+    },
+    "fd6ca174-692f-48d1-8b33-75c807279d32": {
+     "name": "내일배움카드",
+     "slug": "내일배움카드"
+    }
+   },
+   "cells": [
+    {
+     "id": "0e1b3450-75aa-44f2-8212-34d9e79dc343",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 7.5
+    },
+    {
+     "id": "0e2a5604-e0a7-43e0-8920-f69d38681be2",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 6
+    },
+    {
+     "id": "2e0d7d31-83fa-4680-af36-e21424a79c4b",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 3
+    },
+    {
+     "id": "2e85fdfb-b560-4572-8393-30f27e5775a7",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 1.5
+    },
+    {
+     "id": "3a4d4187-1efe-43d9-88fc-30d9670d932e",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 9.5
+    },
+    {
+     "id": "3a99803a-ec11-43ca-9be0-43ceb6650da8",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 3
+    },
+    {
+     "id": "4a9bcb6e-2d41-485f-a471-773a0b2ec9a1",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 13.5
+    },
+    {
+     "id": "555e49b1-1be9-4286-96d7-feb3525fbc4b",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 9
+    },
+    {
+     "id": "55f0d189-b66d-4483-8019-292ea49a49c1",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 5
+    },
+    {
+     "id": "59a17844-2bd7-4010-a52c-8aab1d22e4d5",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 17
+    },
+    {
+     "id": "611ed6fc-581d-4458-9e00-f51ad1898f73",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 16
+    },
+    {
+     "id": "7a98c957-d09f-4896-8edc-2a64bc13254d",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 14
+    },
+    {
+     "id": "7c468bdd-fedf-4090-a143-6e859d827fde",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 4
+    },
+    {
+     "id": "92ead3df-828a-4f4e-8b92-615f75c91563",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 3
+    },
+    {
+     "id": "a0c371ba-9d48-4488-aaff-b4d183d2e6cb",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 8
+    },
+    {
+     "id": "a2e9556d-4a3f-4b83-b81d-1a097e796cb1",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 15
+    },
+    {
+     "id": "bb0a1007-d330-4eb0-846f-124ead60a3cf",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 2.25
+    },
+    {
+     "id": "bd755448-1a03-4adb-93c2-7a50ba24687b",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 4
+    },
+    {
+     "id": "ccc9810c-0108-4b08-931c-716864f2bed7",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 8.5
+    },
+    {
+     "id": "d086f2d6-f221-4b5c-89f7-27a8c82e40bd",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 12
+    },
+    {
+     "id": "e440af78-789d-458b-8334-f03988239e3a",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 5.25
+    },
+    {
+     "id": "e503242a-5cab-444e-be6b-f8cd323277b5",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 13
+    },
+    {
+     "id": "e8b10c33-e1f7-4e42-b1a2-cf428db1549c",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 3,
+     "mean": 4.67
+    },
+    {
+     "id": "f20efe99-7ff8-4d56-885b-91174e08868c",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 4
+    },
+    {
+     "id": "f4028b89-9aa8-44ce-97a1-c7a7325d091b",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 13
+    },
+    {
+     "id": "f89247ec-579a-49af-8f3d-7fbe89e0c36f",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 9
+    },
+    {
+     "id": "029b47c3-310b-45dc-affe-ddbc80b0841b",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 5.5
+    },
+    {
+     "id": "0e1b3450-75aa-44f2-8212-34d9e79dc343",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 4.25
+    },
+    {
+     "id": "0e2a5604-e0a7-43e0-8920-f69d38681be2",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 6
+    },
+    {
+     "id": "260c7f31-ab55-4556-bfe5-0dec10bbfcd7",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 6.5
+    },
+    {
+     "id": "2e85fdfb-b560-4572-8393-30f27e5775a7",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 3,
+     "mean": 4.33
+    },
+    {
+     "id": "31b65868-7287-4c02-9803-996f6d65673d",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 9
+    },
+    {
+     "id": "3a4d4187-1efe-43d9-88fc-30d9670d932e",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 12
+    },
+    {
+     "id": "4464132a-e5b6-4136-a651-7fabb7015a21",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 4
+    },
+    {
+     "id": "44e1304c-0db4-4608-a159-9ef8bbd5c5eb",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 8
+    },
+    {
+     "id": "55f0d189-b66d-4483-8019-292ea49a49c1",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 3,
+     "mean": 3
+    },
+    {
+     "id": "6ddd1d49-12d8-4db1-a32a-ceafaef8d98f",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 3,
+     "mean": 11
+    },
+    {
+     "id": "72685f12-b9ef-4572-a4e7-d6d02af783fc",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 5
+    },
+    {
+     "id": "8e06c7b5-055d-40bb-9fc4-f687e98ba11e",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 13
+    },
+    {
+     "id": "99e70ae0-8e85-4b2c-b4eb-bb51759d68db",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 12
+    },
+    {
+     "id": "a0c371ba-9d48-4488-aaff-b4d183d2e6cb",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 3,
+     "mean": 10
+    },
+    {
+     "id": "abcabe2b-e850-4e31-8bbb-cb43073190d9",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 8
+    },
+    {
+     "id": "b4cc0ba2-2718-499a-89b0-7d64cace884a",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 7
+    },
+    {
+     "id": "b658d002-2c7c-49b3-afc4-1993057e2684",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 6.5
+    },
+    {
+     "id": "b8696a93-7775-4f59-a324-06a9f80b1e1e",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 14
+    },
+    {
+     "id": "bb0a1007-d330-4eb0-846f-124ead60a3cf",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 3,
+     "mean": 3.33
+    },
+    {
+     "id": "c4d7c8fa-1e40-47d5-82bd-36152b2be11e",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 10
+    },
+    {
+     "id": "ccc9810c-0108-4b08-931c-716864f2bed7",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 5.25
+    },
+    {
+     "id": "f20efe99-7ff8-4d56-885b-91174e08868c",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 3,
+     "mean": 5.33
+    },
+    {
+     "id": "f89247ec-579a-49af-8f3d-7fbe89e0c36f",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 3,
+     "mean": 8
+    },
+    {
+     "id": "fd6ca174-692f-48d1-8b33-75c807279d32",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 15
+    },
+    {
+     "id": "0e1b3450-75aa-44f2-8212-34d9e79dc343",
+     "ai": "openai/gpt-6-luna",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 2.5
+    },
+    {
+     "id": "2e85fdfb-b560-4572-8393-30f27e5775a7",
+     "ai": "openai/gpt-6-luna",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 1.25
+    },
+    {
+     "id": "3a4d4187-1efe-43d9-88fc-30d9670d932e",
+     "ai": "openai/gpt-6-luna",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 8
+    },
+    {
+     "id": "55f0d189-b66d-4483-8019-292ea49a49c1",
+     "ai": "openai/gpt-6-luna",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 4.5
+    },
+    {
+     "id": "59a17844-2bd7-4010-a52c-8aab1d22e4d5",
+     "ai": "openai/gpt-6-luna",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 4
+    },
+    {
+     "id": "769384df-e08c-4765-9210-15f4f37a0fb0",
+     "ai": "openai/gpt-6-luna",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 4
+    },
+    {
+     "id": "a0c371ba-9d48-4488-aaff-b4d183d2e6cb",
+     "ai": "openai/gpt-6-luna",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 5.25
+    },
+    {
+     "id": "bb0a1007-d330-4eb0-846f-124ead60a3cf",
+     "ai": "openai/gpt-6-luna",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 1.5
+    },
+    {
+     "id": "cb67cc1c-9a35-45e4-9300-84bda5bc9f95",
+     "ai": "openai/gpt-6-luna",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 4
+    },
+    {
+     "id": "ce0f4d3f-dd6f-467e-8380-204451834375",
+     "ai": "openai/gpt-6-luna",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 5
+    },
+    {
+     "id": "0e1b3450-75aa-44f2-8212-34d9e79dc343",
+     "ai": "serpapi/bing-copilot",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 4
+    },
+    {
+     "id": "4a9bcb6e-2d41-485f-a471-773a0b2ec9a1",
+     "ai": "serpapi/bing-copilot",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 3
+    },
+    {
+     "id": "611ed6fc-581d-4458-9e00-f51ad1898f73",
+     "ai": "serpapi/bing-copilot",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 2
+    },
+    {
+     "id": "7a98c957-d09f-4896-8edc-2a64bc13254d",
+     "ai": "serpapi/bing-copilot",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 5
+    },
+    {
+     "id": "8460c930-0cd6-4dc6-8708-a7b1b679373e",
+     "ai": "serpapi/bing-copilot",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 7
+    },
+    {
+     "id": "bb0a1007-d330-4eb0-846f-124ead60a3cf",
+     "ai": "serpapi/bing-copilot",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 6
+    },
+    {
+     "id": "f984c07e-60fb-4d90-b491-20b3431b9ca7",
+     "ai": "serpapi/bing-copilot",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 1
+    },
+    {
+     "id": "029b47c3-310b-45dc-affe-ddbc80b0841b",
+     "ai": "serpapi/google-ai-mode",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 9
+    },
+    {
+     "id": "0e1b3450-75aa-44f2-8212-34d9e79dc343",
+     "ai": "serpapi/google-ai-mode",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 4
+    },
+    {
+     "id": "291a8917-f650-4e7d-96f0-47363c7a3d37",
+     "ai": "serpapi/google-ai-mode",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 7
+    },
+    {
+     "id": "2e85fdfb-b560-4572-8393-30f27e5775a7",
+     "ai": "serpapi/google-ai-mode",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 2
+    },
+    {
+     "id": "332f40a7-e9bb-49a8-a6cc-ee364430bb01",
+     "ai": "serpapi/google-ai-mode",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 12
+    },
+    {
+     "id": "44e1304c-0db4-4608-a159-9ef8bbd5c5eb",
+     "ai": "serpapi/google-ai-mode",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 10
+    },
+    {
+     "id": "47814bbb-d4a0-4088-8bf2-e49e49ba70be",
+     "ai": "serpapi/google-ai-mode",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 16
+    },
+    {
+     "id": "53ec05e7-880c-40c5-b61f-46f6fe9ea8a7",
+     "ai": "serpapi/google-ai-mode",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 6
+    },
+    {
+     "id": "5bc122e5-bd4c-49dd-a452-fb92efcc85f1",
+     "ai": "serpapi/google-ai-mode",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 17
+    },
+    {
+     "id": "64b49346-c766-4e3d-8a87-1ea5d6169295",
+     "ai": "serpapi/google-ai-mode",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 8
+    },
+    {
+     "id": "6ddd1d49-12d8-4db1-a32a-ceafaef8d98f",
+     "ai": "serpapi/google-ai-mode",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 14
+    },
+    {
+     "id": "a0c371ba-9d48-4488-aaff-b4d183d2e6cb",
+     "ai": "serpapi/google-ai-mode",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 13
+    },
+    {
+     "id": "bb0a1007-d330-4eb0-846f-124ead60a3cf",
+     "ai": "serpapi/google-ai-mode",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 1
+    },
+    {
+     "id": "bd755448-1a03-4adb-93c2-7a50ba24687b",
+     "ai": "serpapi/google-ai-mode",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 5
+    },
+    {
+     "id": "c4d7c8fa-1e40-47d5-82bd-36152b2be11e",
+     "ai": "serpapi/google-ai-mode",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 11
+    },
+    {
+     "id": "ccc9810c-0108-4b08-931c-716864f2bed7",
+     "ai": "serpapi/google-ai-mode",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 3
+    },
+    {
+     "id": "f89247ec-579a-49af-8f3d-7fbe89e0c36f",
+     "ai": "serpapi/google-ai-mode",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 15
+    },
+    {
+     "id": "fd6ca174-692f-48d1-8b33-75c807279d32",
+     "ai": "serpapi/google-ai-mode",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 18
+    },
+    {
+     "id": "0e1b3450-75aa-44f2-8212-34d9e79dc343",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 4.75
+    },
+    {
+     "id": "0e2a5604-e0a7-43e0-8920-f69d38681be2",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 5
+    },
+    {
+     "id": "1e5ac3bb-7e26-4911-ae6a-b3465564e61f",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 11
+    },
+    {
+     "id": "2e85fdfb-b560-4572-8393-30f27e5775a7",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 2
+    },
+    {
+     "id": "332f40a7-e9bb-49a8-a6cc-ee364430bb01",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 6
+    },
+    {
+     "id": "3385745a-5514-4cbf-bdaf-1fc118bd83ee",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 7.5
+    },
+    {
+     "id": "4464132a-e5b6-4136-a651-7fabb7015a21",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 8
+    },
+    {
+     "id": "44e1304c-0db4-4608-a159-9ef8bbd5c5eb",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 9
+    },
+    {
+     "id": "49f23d0e-e541-4c1b-831c-540300bebc8d",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 10
+    },
+    {
+     "id": "55f0d189-b66d-4483-8019-292ea49a49c1",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 6
+    },
+    {
+     "id": "59a17844-2bd7-4010-a52c-8aab1d22e4d5",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 6.5
+    },
+    {
+     "id": "704124ee-01a8-4763-96a8-c632db401eb7",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 9
+    },
+    {
+     "id": "99e70ae0-8e85-4b2c-b4eb-bb51759d68db",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 8
+    },
+    {
+     "id": "a0c371ba-9d48-4488-aaff-b4d183d2e6cb",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 3,
+     "mean": 10.33
+    },
+    {
+     "id": "b658d002-2c7c-49b3-afc4-1993057e2684",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 6.5
+    },
+    {
+     "id": "bb0a1007-d330-4eb0-846f-124ead60a3cf",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 2.25
+    },
+    {
+     "id": "cac08a3a-9957-4b13-ace5-f9d05fdf06f1",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 4
+    },
+    {
+     "id": "ccc9810c-0108-4b08-931c-716864f2bed7",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 2
+    },
+    {
+     "id": "d66133ae-c612-4689-aecd-f62b959f84e7",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 9
+    },
+    {
+     "id": "e440af78-789d-458b-8334-f03988239e3a",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 6
+    },
+    {
+     "id": "f20efe99-7ff8-4d56-885b-91174e08868c",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 5
+    },
+    {
+     "id": "f89247ec-579a-49af-8f3d-7fbe89e0c36f",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 10
+    },
+    {
+     "id": "fd6ca174-692f-48d1-8b33-75c807279d32",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 13
+    },
+    {
+     "id": "0e1b3450-75aa-44f2-8212-34d9e79dc343",
+     "ai": "serpapi/naver-ai-mode",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 3.25
+    },
+    {
+     "id": "2e85fdfb-b560-4572-8393-30f27e5775a7",
+     "ai": "serpapi/naver-ai-mode",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 5
+    },
+    {
+     "id": "3a4d4187-1efe-43d9-88fc-30d9670d932e",
+     "ai": "serpapi/naver-ai-mode",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 9
+    },
+    {
+     "id": "55f0d189-b66d-4483-8019-292ea49a49c1",
+     "ai": "serpapi/naver-ai-mode",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 4
+    },
+    {
+     "id": "99e70ae0-8e85-4b2c-b4eb-bb51759d68db",
+     "ai": "serpapi/naver-ai-mode",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 8
+    },
+    {
+     "id": "a0c371ba-9d48-4488-aaff-b4d183d2e6cb",
+     "ai": "serpapi/naver-ai-mode",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 5.5
+    },
+    {
+     "id": "b8696a93-7775-4f59-a324-06a9f80b1e1e",
+     "ai": "serpapi/naver-ai-mode",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 10
+    },
+    {
+     "id": "bb0a1007-d330-4eb0-846f-124ead60a3cf",
+     "ai": "serpapi/naver-ai-mode",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 1
+    },
+    {
+     "id": "bd755448-1a03-4adb-93c2-7a50ba24687b",
+     "ai": "serpapi/naver-ai-mode",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 3
+    },
+    {
+     "id": "c979820f-5159-4458-a3b4-4923b176e24e",
+     "ai": "serpapi/naver-ai-mode",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 7
+    },
+    {
+     "id": "ccc9810c-0108-4b08-931c-716864f2bed7",
+     "ai": "serpapi/naver-ai-mode",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 5.5
+    },
+    {
+     "id": "e00f5678-9623-4b7d-91e3-c3c7c74d3e3e",
+     "ai": "serpapi/naver-ai-mode",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 2
+    },
+    {
+     "id": "e8b10c33-e1f7-4e42-b1a2-cf428db1549c",
+     "ai": "serpapi/naver-ai-mode",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 4
+    },
+    {
+     "id": "f20efe99-7ff8-4d56-885b-91174e08868c",
+     "ai": "serpapi/naver-ai-mode",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 2
+    },
+    {
+     "id": "f89247ec-579a-49af-8f3d-7fbe89e0c36f",
+     "ai": "serpapi/naver-ai-mode",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 5.5
+    },
+    {
+     "id": "f984c07e-60fb-4d90-b491-20b3431b9ca7",
+     "ai": "serpapi/naver-ai-mode",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 1
+    },
+    {
+     "id": "0e1b3450-75aa-44f2-8212-34d9e79dc343",
+     "ai": "serpapi/naver-ai-overview",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 4.5
+    },
+    {
+     "id": "3a4d4187-1efe-43d9-88fc-30d9670d932e",
+     "ai": "serpapi/naver-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 9
+    },
+    {
+     "id": "555e49b1-1be9-4286-96d7-feb3525fbc4b",
+     "ai": "serpapi/naver-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 10
+    },
+    {
+     "id": "55f0d189-b66d-4483-8019-292ea49a49c1",
+     "ai": "serpapi/naver-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 5
+    },
+    {
+     "id": "7a98c957-d09f-4896-8edc-2a64bc13254d",
+     "ai": "serpapi/naver-ai-overview",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 8
+    },
+    {
+     "id": "99e70ae0-8e85-4b2c-b4eb-bb51759d68db",
+     "ai": "serpapi/naver-ai-overview",
+     "trials": 4,
+     "mentions": 3,
+     "mean": 6
+    },
+    {
+     "id": "a0c371ba-9d48-4488-aaff-b4d183d2e6cb",
+     "ai": "serpapi/naver-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 7
+    },
+    {
+     "id": "c979820f-5159-4458-a3b4-4923b176e24e",
+     "ai": "serpapi/naver-ai-overview",
+     "trials": 4,
+     "mentions": 3,
+     "mean": 3.33
+    },
+    {
+     "id": "cbcbb82f-d44a-4e60-bd1c-74f13903c90e",
+     "ai": "serpapi/naver-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 2
+    },
+    {
+     "id": "ccc9810c-0108-4b08-931c-716864f2bed7",
+     "ai": "serpapi/naver-ai-overview",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 4.5
+    },
+    {
+     "id": "e8b10c33-e1f7-4e42-b1a2-cf428db1549c",
+     "ai": "serpapi/naver-ai-overview",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 2.75
+    },
+    {
+     "id": "f89247ec-579a-49af-8f3d-7fbe89e0c36f",
+     "ai": "serpapi/naver-ai-overview",
+     "trials": 4,
+     "mentions": 3,
+     "mean": 7
+    },
+    {
+     "id": "f984c07e-60fb-4d90-b491-20b3431b9ca7",
+     "ai": "serpapi/naver-ai-overview",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 1
+    }
+   ],
+   "domains": [
+    [
+     "news.jkn.co.kr",
+     2
+    ],
+    [
+     "blog.naver.com",
+     2
+    ],
+    [
+     "infopresent.com",
+     1
+    ],
+    [
+     "cert77.com",
+     1
+    ],
+    [
+     "insighton-kr.com",
+     1
+    ],
+    [
+     "edrawsoft.com",
+     1
+    ],
+    [
+     "miniintern.com",
+     1
+    ],
+    [
+     "aproct.tistory.com",
+     1
+    ],
+    [
+     "a-ha.io",
+     1
+    ],
+    [
+     "at.kicpa.or.kr",
+     1
+    ],
+    [
+     "license.korcham.net",
+     1
+    ],
+    [
+     "q-net.or.kr",
+     1
+    ],
+    [
+     "dataq.or.kr",
+     1
+    ],
+    [
+     "age.farm.house-friend.co.kr",
+     1
+    ],
+    [
+     "aaro.kr",
+     1
+    ],
+    [
+     "story-v.com",
+     1
+    ],
+    [
+     "miraclesetup.com",
+     1
+    ]
+   ]
+  },
+  {
+   "slug": "learning-choose-general",
+   "text": "코딩 처음 배울 때 어떤 언어가 좋아?",
+   "week": "2026-12-20",
+   "from": "2026-11-29",
+   "to": "2026-12-20",
+   "models": [
+    {
+     "id": "anthropic/claude-haiku-5.5",
+     "name": "Claude Haiku 5.5",
+     "weight": 0.19
+    },
+    {
+     "id": "google/gemini-3.5-flash-lite",
+     "name": "Gemini 3.5 Flash-Lite",
+     "weight": 0.16
+    },
+    {
+     "id": "openai/gpt-6-luna",
+     "name": "GPT-6 Luna",
+     "weight": 0.25
+    },
+    {
+     "id": "serpapi/google-ai-overview",
+     "name": "Google AI Overviews",
+     "weight": 0.09
+    },
+    {
+     "id": "serpapi/naver-ai-mode",
+     "name": "Naver AI Tab",
+     "weight": 0.08
+    },
+    {
+     "id": "serpapi/naver-ai-overview",
+     "name": "Naver AI Briefing",
+     "weight": 0.23
+    }
+   ],
+   "trials": {
+    "anthropic/claude-haiku-5.5": 4,
+    "google/gemini-3.5-flash-lite": 4,
+    "openai/gpt-6-luna": 4,
+    "serpapi/bing-copilot": 1,
+    "serpapi/google-ai-mode": 1,
+    "serpapi/google-ai-overview": 4,
+    "serpapi/naver-ai-mode": 4,
+    "serpapi/naver-ai-overview": 4
+   },
+   "names": {
+    "05a50231-7713-4004-92fc-f76acdeccfcf": {
+     "name": "Swift (프로그래밍 언어)",
+     "slug": "swift-programming-language"
+    },
+    "0b3b749b-94dc-4b79-914d-b8288d01f751": {
+     "name": "HTML",
+     "slug": "html-2"
+    },
+    "1146f163-2e5f-4acf-b3fe-f56ac9b1b9cc": {
+     "name": "C",
+     "slug": "c-programming-language"
+    },
+    "3494203c-d356-444c-ae5f-ddd8a22e1464": {
+     "name": "C++",
+     "slug": "c-2"
+    },
+    "591f0b50-2ede-41c5-881e-42a062dac641": {
+     "name": "Java",
+     "slug": "java-2"
+    },
+    "63efee4f-2670-4a77-80d2-8d6daf7e44ed": {
+     "name": "Kotlin",
+     "slug": "kotlin-2"
+    },
+    "64a33165-f4f3-4d95-994f-cdd927ccdd48": {
+     "name": "Unreal Engine",
+     "slug": "unreal-engine-2"
+    },
+    "6527466a-1f66-4eda-9e9c-0254e6edb71a": {
+     "name": "Unity",
+     "slug": "unity-2"
+    },
+    "823de738-203e-4a12-983f-f32a681089de": {
+     "name": "Python",
+     "slug": "python-2"
+    },
+    "824578bb-7e56-41ea-b8db-22dd92082d81": {
+     "name": "C 언어",
+     "slug": "c-언어"
+    },
+    "82cf2d87-cefd-4543-b7c0-243e083eb3c9": {
+     "name": "Scratch",
+     "slug": "scratch-programming-language"
+    },
+    "93dc2b9a-2d5c-4ebf-bb0c-90bd15d60049": {
+     "name": "JavaScript",
+     "slug": "javascript"
+    },
+    "cceb75ba-c32c-49e6-a0d7-7ee447fc00a2": {
+     "name": "CSS",
+     "slug": "css-2"
+    },
+    "e046d791-2a4f-452e-869f-28d499e62319": {
+     "name": "C#",
+     "slug": "c-4"
+    },
+    "261ecf4b-f62d-4622-b81a-539928d06168": {
+     "name": "React Native",
+     "slug": "react-native-2"
+    },
+    "3a135bab-2c07-44da-a69f-5bdee0aa2e7c": {
+     "name": "Dart",
+     "slug": "dart-programming-language"
+    },
+    "457eb90d-9fc2-41fb-8ccd-01b7b1df04ab": {
+     "name": "생활코딩",
+     "slug": "생활코딩"
+    },
+    "74173f1b-89e0-47c4-b0ea-33bbcdc15e1c": {
+     "name": "SQL",
+     "slug": "sql-2"
+    },
+    "aa0e35bf-817f-4a1c-bca9-acbaa949e5ee": {
+     "name": "freeCodeCamp",
+     "slug": "freecodecamp-2"
+    },
+    "d97916ec-03fb-454f-993c-cd7c40d458be": {
+     "name": "MDN",
+     "slug": "mdn-2"
+    },
+    "ebabb531-76a5-421b-9484-b6018e19cf86": {
+     "name": "프로그래머스",
+     "slug": "프로그래머스"
+    },
+    "ee1cd684-4159-4101-8c5b-36077b9d9e25": {
+     "name": "Lua",
+     "slug": "lua"
+    }
+   },
+   "cells": [
+    {
+     "id": "05a50231-7713-4004-92fc-f76acdeccfcf",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 4.75
+    },
+    {
+     "id": "1146f163-2e5f-4acf-b3fe-f56ac9b1b9cc",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 8
+    },
+    {
+     "id": "261ecf4b-f62d-4622-b81a-539928d06168",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 6
+    },
+    {
+     "id": "3494203c-d356-444c-ae5f-ddd8a22e1464",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 9.5
+    },
+    {
+     "id": "3a135bab-2c07-44da-a69f-5bdee0aa2e7c",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 5
+    },
+    {
+     "id": "591f0b50-2ede-41c5-881e-42a062dac641",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 3,
+     "mean": 8.67
+    },
+    {
+     "id": "63efee4f-2670-4a77-80d2-8d6daf7e44ed",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 4.25
+    },
+    {
+     "id": "64a33165-f4f3-4d95-994f-cdd927ccdd48",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 9.5
+    },
+    {
+     "id": "6527466a-1f66-4eda-9e9c-0254e6edb71a",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 3,
+     "mean": 6.67
+    },
+    {
+     "id": "823de738-203e-4a12-983f-f32a681089de",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 1
+    },
+    {
+     "id": "82cf2d87-cefd-4543-b7c0-243e083eb3c9",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 4.5
+    },
+    {
+     "id": "93dc2b9a-2d5c-4ebf-bb0c-90bd15d60049",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 2.25
+    },
+    {
+     "id": "e046d791-2a4f-452e-869f-28d499e62319",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 6
+    },
+    {
+     "id": "591f0b50-2ede-41c5-881e-42a062dac641",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 3
+    },
+    {
+     "id": "823de738-203e-4a12-983f-f32a681089de",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 1
+    },
+    {
+     "id": "824578bb-7e56-41ea-b8db-22dd92082d81",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 3,
+     "mean": 3.67
+    },
+    {
+     "id": "93dc2b9a-2d5c-4ebf-bb0c-90bd15d60049",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 2
+    },
+    {
+     "id": "0b3b749b-94dc-4b79-914d-b8288d01f751",
+     "ai": "openai/gpt-6-luna",
+     "trials": 4,
+     "mentions": 3,
+     "mean": 2
+    },
+    {
+     "id": "823de738-203e-4a12-983f-f32a681089de",
+     "ai": "openai/gpt-6-luna",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 1
+    },
+    {
+     "id": "82cf2d87-cefd-4543-b7c0-243e083eb3c9",
+     "ai": "openai/gpt-6-luna",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 4.75
+    },
+    {
+     "id": "93dc2b9a-2d5c-4ebf-bb0c-90bd15d60049",
+     "ai": "openai/gpt-6-luna",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 3.5
+    },
+    {
+     "id": "cceb75ba-c32c-49e6-a0d7-7ee447fc00a2",
+     "ai": "openai/gpt-6-luna",
+     "trials": 4,
+     "mentions": 3,
+     "mean": 3
+    },
+    {
+     "id": "d97916ec-03fb-454f-993c-cd7c40d458be",
+     "ai": "openai/gpt-6-luna",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 5
+    },
+    {
+     "id": "05a50231-7713-4004-92fc-f76acdeccfcf",
+     "ai": "serpapi/bing-copilot",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 9
+    },
+    {
+     "id": "0b3b749b-94dc-4b79-914d-b8288d01f751",
+     "ai": "serpapi/bing-copilot",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 4
+    },
+    {
+     "id": "591f0b50-2ede-41c5-881e-42a062dac641",
+     "ai": "serpapi/bing-copilot",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 7
+    },
+    {
+     "id": "63efee4f-2670-4a77-80d2-8d6daf7e44ed",
+     "ai": "serpapi/bing-copilot",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 10
+    },
+    {
+     "id": "74173f1b-89e0-47c4-b0ea-33bbcdc15e1c",
+     "ai": "serpapi/bing-copilot",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 3
+    },
+    {
+     "id": "823de738-203e-4a12-983f-f32a681089de",
+     "ai": "serpapi/bing-copilot",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 1
+    },
+    {
+     "id": "93dc2b9a-2d5c-4ebf-bb0c-90bd15d60049",
+     "ai": "serpapi/bing-copilot",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 2
+    },
+    {
+     "id": "cceb75ba-c32c-49e6-a0d7-7ee447fc00a2",
+     "ai": "serpapi/bing-copilot",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 5
+    },
+    {
+     "id": "e046d791-2a4f-452e-869f-28d499e62319",
+     "ai": "serpapi/bing-copilot",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 8
+    },
+    {
+     "id": "ee1cd684-4159-4101-8c5b-36077b9d9e25",
+     "ai": "serpapi/bing-copilot",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 6
+    },
+    {
+     "id": "0b3b749b-94dc-4b79-914d-b8288d01f751",
+     "ai": "serpapi/google-ai-mode",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 3
+    },
+    {
+     "id": "591f0b50-2ede-41c5-881e-42a062dac641",
+     "ai": "serpapi/google-ai-mode",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 6
+    },
+    {
+     "id": "823de738-203e-4a12-983f-f32a681089de",
+     "ai": "serpapi/google-ai-mode",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 1
+    },
+    {
+     "id": "824578bb-7e56-41ea-b8db-22dd92082d81",
+     "ai": "serpapi/google-ai-mode",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 5
+    },
+    {
+     "id": "93dc2b9a-2d5c-4ebf-bb0c-90bd15d60049",
+     "ai": "serpapi/google-ai-mode",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 2
+    },
+    {
+     "id": "cceb75ba-c32c-49e6-a0d7-7ee447fc00a2",
+     "ai": "serpapi/google-ai-mode",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 4
+    },
+    {
+     "id": "ee1cd684-4159-4101-8c5b-36077b9d9e25",
+     "ai": "serpapi/google-ai-mode",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 7
+    },
+    {
+     "id": "0b3b749b-94dc-4b79-914d-b8288d01f751",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 3
+    },
+    {
+     "id": "1146f163-2e5f-4acf-b3fe-f56ac9b1b9cc",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 6
+    },
+    {
+     "id": "3494203c-d356-444c-ae5f-ddd8a22e1464",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 7
+    },
+    {
+     "id": "591f0b50-2ede-41c5-881e-42a062dac641",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 3,
+     "mean": 4
+    },
+    {
+     "id": "823de738-203e-4a12-983f-f32a681089de",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 1
+    },
+    {
+     "id": "824578bb-7e56-41ea-b8db-22dd92082d81",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 3,
+     "mean": 3.33
+    },
+    {
+     "id": "82cf2d87-cefd-4543-b7c0-243e083eb3c9",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 6
+    },
+    {
+     "id": "93dc2b9a-2d5c-4ebf-bb0c-90bd15d60049",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 2
+    },
+    {
+     "id": "cceb75ba-c32c-49e6-a0d7-7ee447fc00a2",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 4
+    },
+    {
+     "id": "457eb90d-9fc2-41fb-8ccd-01b7b1df04ab",
+     "ai": "serpapi/naver-ai-mode",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 4
+    },
+    {
+     "id": "591f0b50-2ede-41c5-881e-42a062dac641",
+     "ai": "serpapi/naver-ai-mode",
+     "trials": 4,
+     "mentions": 3,
+     "mean": 3.67
+    },
+    {
+     "id": "823de738-203e-4a12-983f-f32a681089de",
+     "ai": "serpapi/naver-ai-mode",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 1
+    },
+    {
+     "id": "824578bb-7e56-41ea-b8db-22dd92082d81",
+     "ai": "serpapi/naver-ai-mode",
+     "trials": 4,
+     "mentions": 3,
+     "mean": 3
+    },
+    {
+     "id": "93dc2b9a-2d5c-4ebf-bb0c-90bd15d60049",
+     "ai": "serpapi/naver-ai-mode",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 2
+    },
+    {
+     "id": "aa0e35bf-817f-4a1c-bca9-acbaa949e5ee",
+     "ai": "serpapi/naver-ai-mode",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 6
+    },
+    {
+     "id": "ebabb531-76a5-421b-9484-b6018e19cf86",
+     "ai": "serpapi/naver-ai-mode",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 5
+    },
+    {
+     "id": "1146f163-2e5f-4acf-b3fe-f56ac9b1b9cc",
+     "ai": "serpapi/naver-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 4
+    },
+    {
+     "id": "3494203c-d356-444c-ae5f-ddd8a22e1464",
+     "ai": "serpapi/naver-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 5
+    },
+    {
+     "id": "591f0b50-2ede-41c5-881e-42a062dac641",
+     "ai": "serpapi/naver-ai-overview",
+     "trials": 4,
+     "mentions": 3,
+     "mean": 3
+    },
+    {
+     "id": "823de738-203e-4a12-983f-f32a681089de",
+     "ai": "serpapi/naver-ai-overview",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 1
+    },
+    {
+     "id": "824578bb-7e56-41ea-b8db-22dd92082d81",
+     "ai": "serpapi/naver-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 5
+    },
+    {
+     "id": "82cf2d87-cefd-4543-b7c0-243e083eb3c9",
+     "ai": "serpapi/naver-ai-overview",
+     "trials": 4,
+     "mentions": 3,
+     "mean": 3.33
+    },
+    {
+     "id": "93dc2b9a-2d5c-4ebf-bb0c-90bd15d60049",
+     "ai": "serpapi/naver-ai-overview",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 2.25
+    }
+   ],
+   "domains": [
+    [
+     "blog.naver.com",
+     3
+    ],
+    [
+     "docs.python.org",
+     1
+    ],
+    [
+     "developer.mozilla.org",
+     1
+    ],
+    [
+     "cwn.kr",
+     1
+    ],
+    [
+     "a-ha.io",
+     1
+    ],
+    [
+     "genrank.com",
+     1
+    ],
+    [
+     "psdetector.co.kr",
+     1
+    ],
+    [
+     "news.jkn.co.kr",
+     1
+    ]
+   ]
+  },
+  {
+   "slug": "learning-best-general-2",
+   "text": "중장년 재취업에 도움 되는 자격증 뭐 있어?",
+   "week": "2026-12-20",
+   "from": "2026-11-29",
+   "to": "2026-12-20",
+   "models": [
+    {
+     "id": "anthropic/claude-haiku-5.5",
+     "name": "Claude Haiku 5.5",
+     "weight": 0.19
+    },
+    {
+     "id": "google/gemini-3.5-flash-lite",
+     "name": "Gemini 3.5 Flash-Lite",
+     "weight": 0.16
+    },
+    {
+     "id": "openai/gpt-6-luna",
+     "name": "GPT-6 Luna",
+     "weight": 0.25
+    },
+    {
+     "id": "serpapi/google-ai-overview",
+     "name": "Google AI Overviews",
+     "weight": 0.09
+    },
+    {
+     "id": "serpapi/naver-ai-mode",
+     "name": "Naver AI Tab",
+     "weight": 0.08
+    },
+    {
+     "id": "serpapi/naver-ai-overview",
+     "name": "Naver AI Briefing",
+     "weight": 0.23
+    }
+   ],
+   "trials": {
+    "anthropic/claude-haiku-5.5": 4,
+    "google/gemini-3.5-flash-lite": 4,
+    "openai/gpt-6-luna": 4,
+    "serpapi/bing-copilot": 1,
+    "serpapi/google-ai-mode": 1,
+    "serpapi/google-ai-overview": 4,
+    "serpapi/naver-ai-mode": 4,
+    "serpapi/naver-ai-overview": 4
+   },
+   "names": {
+    "0136ccd5-cd3f-45ae-9751-6e53ffa98daf": {
+     "name": "전기기능사",
+     "slug": "전기기능사"
+    },
+    "0e1b3450-75aa-44f2-8212-34d9e79dc343": {
+     "name": "SQLD",
+     "slug": "sqld-sql-developer-certification"
+    },
+    "2e85fdfb-b560-4572-8393-30f27e5775a7": {
+     "name": "컴퓨터활용능력 2급",
+     "slug": "컴퓨터활용능력-2급"
+    },
+    "35b8e866-7e9c-466c-aa65-bc20ff6b05cd": {
+     "name": "타워크레인운전기능사",
+     "slug": "타워크레인운전기능사"
+    },
+    "3a1bcd70-ace5-4a3c-a879-7886edcf84c6": {
+     "name": "한식조리기능사",
+     "slug": "한식조리기능사"
+    },
+    "3a4d4187-1efe-43d9-88fc-30d9670d932e": {
+     "name": "전기기사",
+     "slug": "전기기사"
+    },
+    "555e49b1-1be9-4286-96d7-feb3525fbc4b": {
+     "name": "빅데이터분석기사",
+     "slug": "빅데이터분석기사"
+    },
+    "6b29a574-d534-464e-ad74-34d1b3c01252": {
+     "name": "에너지관리기능사",
+     "slug": "에너지관리기능사"
+    },
+    "704124ee-01a8-4763-96a8-c632db401eb7": {
+     "name": "주택관리사",
+     "slug": "주택관리사"
+    },
+    "7a98c957-d09f-4896-8edc-2a64bc13254d": {
+     "name": "사회복지사",
+     "slug": "사회복지사"
+    },
+    "89688d5f-805a-40d8-8fc9-57abad2816a9": {
+     "name": "굴착기운전기능사",
+     "slug": "굴착기운전기능사"
+    },
+    "8e06c7b5-055d-40bb-9fc4-f687e98ba11e": {
+     "name": "직업상담사 2급",
+     "slug": "직업상담사-2급"
+    },
+    "8eca8275-5a9b-4319-a9d4-ceca88e5e0ce": {
+     "name": "중장년내일센터",
+     "slug": "중장년내일센터"
+    },
+    "99e70ae0-8e85-4b2c-b4eb-bb51759d68db": {
+     "name": "공인중개사",
+     "slug": "공인중개사"
+    },
+    "a0c371ba-9d48-4488-aaff-b4d183d2e6cb": {
+     "name": "산업안전기사",
+     "slug": "산업안전기사"
+    },
+    "a2e9556d-4a3f-4b83-b81d-1a097e796cb1": {
+     "name": "지게차운전기능사",
+     "slug": "지게차운전기능사"
+    },
+    "b8696a93-7775-4f59-a324-06a9f80b1e1e": {
+     "name": "전기산업기사",
+     "slug": "전기산업기사"
+    },
+    "bbbd9262-0aa9-4734-b68d-c1dc0b20007e": {
+     "name": "한국폴리텍대학",
+     "slug": "한국폴리텍대학"
+    },
+    "bf838078-9c94-4cdf-9eb1-a16e05f50c65": {
+     "name": "손해평가사",
+     "slug": "손해평가사"
+    },
+    "cfd6f387-5dc3-427a-8cbc-06869ff5e885": {
+     "name": "공조냉동기계기능사",
+     "slug": "공조냉동기계기능사"
+    },
+    "df4700d1-b3c3-4d3d-bca9-5bf683bd958d": {
+     "name": "승강기기능사",
+     "slug": "승강기기능사"
+    },
+    "e503242a-5cab-444e-be6b-f8cd323277b5": {
+     "name": "요양보호사",
+     "slug": "요양보호사"
+    },
+    "ef70b34a-168f-45e0-8578-cb9ec54238cd": {
+     "name": "주택관리사(보)",
+     "slug": "주택관리사-보"
+    },
+    "f89247ec-579a-49af-8f3d-7fbe89e0c36f": {
+     "name": "정보처리기사",
+     "slug": "정보처리기사"
+    },
+    "fd6ca174-692f-48d1-8b33-75c807279d32": {
+     "name": "내일배움카드",
+     "slug": "내일배움카드"
+    },
+    "0e2a5604-e0a7-43e0-8920-f69d38681be2": {
+     "name": "전산세무 2급",
+     "slug": "전산세무-2급"
+    },
+    "0fd480b9-0aad-4b52-912f-a9a4902f03f6": {
+     "name": "조리기능사",
+     "slug": "조리기능사"
+    },
+    "109d8ad3-338b-4d74-bc5d-332663ecdd74": {
+     "name": "바리스타",
+     "slug": "바리스타"
+    },
+    "115c84f7-3766-4438-8f8a-76409c62397a": {
+     "name": "학점은행제",
+     "slug": "학점은행제"
+    },
+    "1608db6b-640e-4841-a600-7512c43108b1": {
+     "name": "행정사",
+     "slug": "행정사"
+    },
+    "291a8917-f650-4e7d-96f0-47363c7a3d37": {
+     "name": "TAT 자격시험",
+     "slug": "tat-자격시험"
+    },
+    "2e0d7d31-83fa-4680-af36-e21424a79c4b": {
+     "name": "소방설비기사",
+     "slug": "소방설비기사"
+    },
+    "3067b57e-e702-44f8-afba-1d831ccd9bf6": {
+     "name": "중장년 경력지원제",
+     "slug": "중장년-경력지원제"
+    },
+    "33701d38-70e3-49f4-b8a2-947b8e58a526": {
+     "name": "고용24",
+     "slug": "고용24"
+    },
+    "33f98a1a-4cc6-4de1-808e-5380a36f441d": {
+     "name": "큐넷",
+     "slug": "큐넷"
+    },
+    "3625824c-eb44-48d7-a749-c61f6fed28c3": {
+     "name": "물류관리사",
+     "slug": "물류관리사"
+    },
+    "365324e7-f03f-4e27-a149-46b1dd7eee76": {
+     "name": "HRD-Net",
+     "slug": "hrd-net"
+    },
+    "39e37cec-ac66-4cd5-93dd-64d053bcc948": {
+     "name": "소방안전관리자 3급",
+     "slug": "소방안전관리자-3급"
+    },
+    "3b5d1f9e-3aa8-4e43-8c04-11a4b5a33234": {
+     "name": "직업상담사",
+     "slug": "직업상담사"
+    },
+    "3b624c4b-2be4-43bf-b6e8-3648cd136374": {
+     "name": "일손부족일자리 동행 인센티브",
+     "slug": "일손부족일자리-동행-인센티브"
+    },
+    "49f23d0e-e541-4c1b-831c-540300bebc8d": {
+     "name": "소방안전관리자 (1급, 2급)",
+     "slug": "소방안전관리자-1급-2급"
+    },
+    "4aaec3b6-d38f-4af7-a439-eec44bb88b24": {
+     "name": "공조냉동기계산업기사",
+     "slug": "공조냉동기계산업기사"
+    },
+    "53ec05e7-880c-40c5-b61f-46f6fe9ea8a7": {
+     "name": "FAT 자격증",
+     "slug": "fat-자격증"
+    },
+    "60384f0d-0f65-4bc9-a93d-631b5b03024f": {
+     "name": "일반경비원 신임교육",
+     "slug": "일반경비원-신임교육"
+    },
+    "640f0802-70dc-417a-bd7a-e53a48f4143b": {
+     "name": "드론 관련 자격",
+     "slug": "드론-관련-자격"
+    },
+    "6ac5473b-4e37-466d-990a-bad415d3339c": {
+     "name": "에너지관리산업기사",
+     "slug": "에너지관리산업기사"
+    },
+    "6ddd1d49-12d8-4db1-a32a-ceafaef8d98f": {
+     "name": "건설안전기사",
+     "slug": "건설안전기사"
+    },
+    "71c24498-bbe3-4d57-966d-15450bacef02": {
+     "name": "지자체 중장년 일자리 지원센터",
+     "slug": "지자체-중장년-일자리-지원센터"
+    },
+    "7992407e-933a-4deb-a126-46225ee32fb6": {
+     "name": "지게차",
+     "slug": "지게차"
+    },
+    "801cc798-1bd8-40bd-a348-788e0a4dc954": {
+     "name": "소방안전관리자 2급",
+     "slug": "소방안전관리자-2급"
+    },
+    "89528d84-39c1-4365-88b2-2b5a3a40ec32": {
+     "name": "보육교사",
+     "slug": "보육교사"
+    },
+    "8ad76741-ebae-461d-b6af-ffa2dfa40dbd": {
+     "name": "화물운송종사자격증",
+     "slug": "화물운송종사자격증"
+    },
+    "8f05df70-e344-49c6-a48c-7196f1c6f34b": {
+     "name": "워크넷",
+     "slug": "워크넷"
+    },
+    "ace52824-27ca-4f11-b630-38637ad3350e": {
+     "name": "산림기능사",
+     "slug": "산림기능사"
+    },
+    "b59bc143-469a-44bd-8066-4e0361820675": {
+     "name": "경비지도사",
+     "slug": "경비지도사"
+    },
+    "bb42716e-cd40-4402-8716-b97dcafce6d6": {
+     "name": "소방안전관리자 1급",
+     "slug": "소방안전관리자-1급"
+    },
+    "c979820f-5159-4458-a3b4-4923b176e24e": {
+     "name": "전산세무 자격증",
+     "slug": "전산세무-자격증"
+    },
+    "e00f5678-9623-4b7d-91e3-c3c7c74d3e3e": {
+     "name": "전산회계 2급",
+     "slug": "전산회계-2급"
+    },
+    "e122d0c3-a30e-47be-832a-79abaa780631": {
+     "name": "조경기능사",
+     "slug": "조경기능사"
+    },
+    "e2ec0f7d-13f0-4bb4-ad2c-b239fc9621cc": {
+     "name": "교차로",
+     "slug": "교차로"
+    },
+    "e874d845-e8f8-498c-9aa5-78c452a445b4": {
+     "name": "주택관리사 (보조)",
+     "slug": "주택관리사-보조"
+    },
+    "e8b10c33-e1f7-4e42-b1a2-cf428db1549c": {
+     "name": "전산회계 자격증",
+     "slug": "전산회계-자격증"
+    },
+    "f20efe99-7ff8-4d56-885b-91174e08868c": {
+     "name": "전산회계 1급",
+     "slug": "전산회계-1급"
+    },
+    "f31ffd0d-00af-4931-a7c4-0a7d7404daf1": {
+     "name": "한국폴리텍대학 신중년 특화과정",
+     "slug": "한국폴리텍대학-신중년-특화과정"
+    }
+   },
+   "cells": [
+    {
+     "id": "0136ccd5-cd3f-45ae-9751-6e53ffa98daf",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 1.5
+    },
+    {
+     "id": "0e1b3450-75aa-44f2-8212-34d9e79dc343",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 11
+    },
+    {
+     "id": "109d8ad3-338b-4d74-bc5d-332663ecdd74",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 12
+    },
+    {
+     "id": "2e85fdfb-b560-4572-8393-30f27e5775a7",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 10
+    },
+    {
+     "id": "3067b57e-e702-44f8-afba-1d831ccd9bf6",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 14
+    },
+    {
+     "id": "33701d38-70e3-49f4-b8a2-947b8e58a526",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 14
+    },
+    {
+     "id": "33f98a1a-4cc6-4de1-808e-5380a36f441d",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 13
+    },
+    {
+     "id": "3a1bcd70-ace5-4a3c-a879-7886edcf84c6",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 11.75
+    },
+    {
+     "id": "3b624c4b-2be4-43bf-b6e8-3648cd136374",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 16
+    },
+    {
+     "id": "49f23d0e-e541-4c1b-831c-540300bebc8d",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 10
+    },
+    {
+     "id": "555e49b1-1be9-4286-96d7-feb3525fbc4b",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 12
+    },
+    {
+     "id": "640f0802-70dc-417a-bd7a-e53a48f4143b",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 12
+    },
+    {
+     "id": "6b29a574-d534-464e-ad74-34d1b3c01252",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 2.5
+    },
+    {
+     "id": "6ddd1d49-12d8-4db1-a32a-ceafaef8d98f",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 6
+    },
+    {
+     "id": "704124ee-01a8-4763-96a8-c632db401eb7",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 5
+    },
+    {
+     "id": "7a98c957-d09f-4896-8edc-2a64bc13254d",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 8.25
+    },
+    {
+     "id": "89528d84-39c1-4365-88b2-2b5a3a40ec32",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 10
+    },
+    {
+     "id": "8eca8275-5a9b-4319-a9d4-ceca88e5e0ce",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 3,
+     "mean": 15.67
+    },
+    {
+     "id": "8f05df70-e344-49c6-a48c-7196f1c6f34b",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 15
+    },
+    {
+     "id": "a0c371ba-9d48-4488-aaff-b4d183d2e6cb",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 5.5
+    },
+    {
+     "id": "a2e9556d-4a3f-4b83-b81d-1a097e796cb1",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 3.5
+    },
+    {
+     "id": "cfd6f387-5dc3-427a-8cbc-06869ff5e885",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 3.5
+    },
+    {
+     "id": "df4700d1-b3c3-4d3d-bca9-5bf683bd958d",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 4
+    },
+    {
+     "id": "e503242a-5cab-444e-be6b-f8cd323277b5",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 7.25
+    },
+    {
+     "id": "ef70b34a-168f-45e0-8578-cb9ec54238cd",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 3,
+     "mean": 7.33
+    },
+    {
+     "id": "f89247ec-579a-49af-8f3d-7fbe89e0c36f",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 10
+    },
+    {
+     "id": "fd6ca174-692f-48d1-8b33-75c807279d32",
+     "ai": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 14
+    },
+    {
+     "id": "0136ccd5-cd3f-45ae-9751-6e53ffa98daf",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 3
+    },
+    {
+     "id": "115c84f7-3766-4438-8f8a-76409c62397a",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 20
+    },
+    {
+     "id": "2e0d7d31-83fa-4680-af36-e21424a79c4b",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 12
+    },
+    {
+     "id": "3067b57e-e702-44f8-afba-1d831ccd9bf6",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 17
+    },
+    {
+     "id": "33701d38-70e3-49f4-b8a2-947b8e58a526",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 18
+    },
+    {
+     "id": "35b8e866-7e9c-466c-aa65-bc20ff6b05cd",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 10
+    },
+    {
+     "id": "365324e7-f03f-4e27-a149-46b1dd7eee76",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 17
+    },
+    {
+     "id": "39e37cec-ac66-4cd5-93dd-64d053bcc948",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 8
+    },
+    {
+     "id": "3a4d4187-1efe-43d9-88fc-30d9670d932e",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 4.25
+    },
+    {
+     "id": "3b624c4b-2be4-43bf-b6e8-3648cd136374",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 18
+    },
+    {
+     "id": "49f23d0e-e541-4c1b-831c-540300bebc8d",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 7
+    },
+    {
+     "id": "4aaec3b6-d38f-4af7-a439-eec44bb88b24",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 4
+    },
+    {
+     "id": "6ac5473b-4e37-466d-990a-bad415d3339c",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 2
+    },
+    {
+     "id": "6b29a574-d534-464e-ad74-34d1b3c01252",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 2
+    },
+    {
+     "id": "6ddd1d49-12d8-4db1-a32a-ceafaef8d98f",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 11
+    },
+    {
+     "id": "704124ee-01a8-4763-96a8-c632db401eb7",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 6
+    },
+    {
+     "id": "7a98c957-d09f-4896-8edc-2a64bc13254d",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 11.75
+    },
+    {
+     "id": "801cc798-1bd8-40bd-a348-788e0a4dc954",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 7
+    },
+    {
+     "id": "89688d5f-805a-40d8-8fc9-57abad2816a9",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 12
+    },
+    {
+     "id": "8e06c7b5-055d-40bb-9fc4-f687e98ba11e",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 3,
+     "mean": 12.67
+    },
+    {
+     "id": "8f05df70-e344-49c6-a48c-7196f1c6f34b",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 11
+    },
+    {
+     "id": "a0c371ba-9d48-4488-aaff-b4d183d2e6cb",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 10
+    },
+    {
+     "id": "a2e9556d-4a3f-4b83-b81d-1a097e796cb1",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 9
+    },
+    {
+     "id": "b59bc143-469a-44bd-8066-4e0361820675",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 10
+    },
+    {
+     "id": "b8696a93-7775-4f59-a324-06a9f80b1e1e",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 5.5
+    },
+    {
+     "id": "bb42716e-cd40-4402-8716-b97dcafce6d6",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 6
+    },
+    {
+     "id": "bbbd9262-0aa9-4734-b68d-c1dc0b20007e",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 17
+    },
+    {
+     "id": "cfd6f387-5dc3-427a-8cbc-06869ff5e885",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 2.25
+    },
+    {
+     "id": "df4700d1-b3c3-4d3d-bca9-5bf683bd958d",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 3,
+     "mean": 6.67
+    },
+    {
+     "id": "e2ec0f7d-13f0-4bb4-ad2c-b239fc9621cc",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 12
+    },
+    {
+     "id": "e503242a-5cab-444e-be6b-f8cd323277b5",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 10.75
+    },
+    {
+     "id": "e874d845-e8f8-498c-9aa5-78c452a445b4",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 6
+    },
+    {
+     "id": "ef70b34a-168f-45e0-8578-cb9ec54238cd",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 9
+    },
+    {
+     "id": "fd6ca174-692f-48d1-8b33-75c807279d32",
+     "ai": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 14.5
+    },
+    {
+     "id": "0136ccd5-cd3f-45ae-9751-6e53ffa98daf",
+     "ai": "openai/gpt-6-luna",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 2.75
+    },
+    {
+     "id": "0fd480b9-0aad-4b52-912f-a9a4902f03f6",
+     "ai": "openai/gpt-6-luna",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 5
+    },
+    {
+     "id": "2e85fdfb-b560-4572-8393-30f27e5775a7",
+     "ai": "openai/gpt-6-luna",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 4
+    },
+    {
+     "id": "33701d38-70e3-49f4-b8a2-947b8e58a526",
+     "ai": "openai/gpt-6-luna",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 6
+    },
+    {
+     "id": "3a1bcd70-ace5-4a3c-a879-7886edcf84c6",
+     "ai": "openai/gpt-6-luna",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 7
+    },
+    {
+     "id": "60384f0d-0f65-4bc9-a93d-631b5b03024f",
+     "ai": "openai/gpt-6-luna",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 5
+    },
+    {
+     "id": "7a98c957-d09f-4896-8edc-2a64bc13254d",
+     "ai": "openai/gpt-6-luna",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 6
+    },
+    {
+     "id": "8e06c7b5-055d-40bb-9fc4-f687e98ba11e",
+     "ai": "openai/gpt-6-luna",
+     "trials": 4,
+     "mentions": 3,
+     "mean": 4
+    },
+    {
+     "id": "8eca8275-5a9b-4319-a9d4-ceca88e5e0ce",
+     "ai": "openai/gpt-6-luna",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 7.75
+    },
+    {
+     "id": "a2e9556d-4a3f-4b83-b81d-1a097e796cb1",
+     "ai": "openai/gpt-6-luna",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 1.5
+    },
+    {
+     "id": "b8696a93-7775-4f59-a324-06a9f80b1e1e",
+     "ai": "openai/gpt-6-luna",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 3
+    },
+    {
+     "id": "e503242a-5cab-444e-be6b-f8cd323277b5",
+     "ai": "openai/gpt-6-luna",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 2.25
+    },
+    {
+     "id": "ef70b34a-168f-45e0-8578-cb9ec54238cd",
+     "ai": "openai/gpt-6-luna",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 5
+    },
+    {
+     "id": "fd6ca174-692f-48d1-8b33-75c807279d32",
+     "ai": "openai/gpt-6-luna",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 8.5
+    },
+    {
+     "id": "291a8917-f650-4e7d-96f0-47363c7a3d37",
+     "ai": "serpapi/bing-copilot",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 7
+    },
+    {
+     "id": "2e85fdfb-b560-4572-8393-30f27e5775a7",
+     "ai": "serpapi/bing-copilot",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 11
+    },
+    {
+     "id": "53ec05e7-880c-40c5-b61f-46f6fe9ea8a7",
+     "ai": "serpapi/bing-copilot",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 6
+    },
+    {
+     "id": "7992407e-933a-4deb-a126-46225ee32fb6",
+     "ai": "serpapi/bing-copilot",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 8
+    },
+    {
+     "id": "7a98c957-d09f-4896-8edc-2a64bc13254d",
+     "ai": "serpapi/bing-copilot",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 3
+    },
+    {
+     "id": "8ad76741-ebae-461d-b6af-ffa2dfa40dbd",
+     "ai": "serpapi/bing-copilot",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 9
+    },
+    {
+     "id": "8e06c7b5-055d-40bb-9fc4-f687e98ba11e",
+     "ai": "serpapi/bing-copilot",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 1
+    },
+    {
+     "id": "a0c371ba-9d48-4488-aaff-b4d183d2e6cb",
+     "ai": "serpapi/bing-copilot",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 10
+    },
+    {
+     "id": "c979820f-5159-4458-a3b4-4923b176e24e",
+     "ai": "serpapi/bing-copilot",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 5
+    },
+    {
+     "id": "e503242a-5cab-444e-be6b-f8cd323277b5",
+     "ai": "serpapi/bing-copilot",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 2
+    },
+    {
+     "id": "e8b10c33-e1f7-4e42-b1a2-cf428db1549c",
+     "ai": "serpapi/bing-copilot",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 4
+    },
+    {
+     "id": "0136ccd5-cd3f-45ae-9751-6e53ffa98daf",
+     "ai": "serpapi/google-ai-mode",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 5
+    },
+    {
+     "id": "6b29a574-d534-464e-ad74-34d1b3c01252",
+     "ai": "serpapi/google-ai-mode",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 2
+    },
+    {
+     "id": "801cc798-1bd8-40bd-a348-788e0a4dc954",
+     "ai": "serpapi/google-ai-mode",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 8
+    },
+    {
+     "id": "89688d5f-805a-40d8-8fc9-57abad2816a9",
+     "ai": "serpapi/google-ai-mode",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 4
+    },
+    {
+     "id": "8e06c7b5-055d-40bb-9fc4-f687e98ba11e",
+     "ai": "serpapi/google-ai-mode",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 10
+    },
+    {
+     "id": "a2e9556d-4a3f-4b83-b81d-1a097e796cb1",
+     "ai": "serpapi/google-ai-mode",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 3
+    },
+    {
+     "id": "bb42716e-cd40-4402-8716-b97dcafce6d6",
+     "ai": "serpapi/google-ai-mode",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 7
+    },
+    {
+     "id": "cfd6f387-5dc3-427a-8cbc-06869ff5e885",
+     "ai": "serpapi/google-ai-mode",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 1
+    },
+    {
+     "id": "e503242a-5cab-444e-be6b-f8cd323277b5",
+     "ai": "serpapi/google-ai-mode",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 9
+    },
+    {
+     "id": "ef70b34a-168f-45e0-8578-cb9ec54238cd",
+     "ai": "serpapi/google-ai-mode",
+     "trials": 1,
+     "mentions": 1,
+     "mean": 6
+    },
+    {
+     "id": "0136ccd5-cd3f-45ae-9751-6e53ffa98daf",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 3
+    },
+    {
+     "id": "0fd480b9-0aad-4b52-912f-a9a4902f03f6",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 9
+    },
+    {
+     "id": "33701d38-70e3-49f4-b8a2-947b8e58a526",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 12.5
+    },
+    {
+     "id": "35b8e866-7e9c-466c-aa65-bc20ff6b05cd",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 7
+    },
+    {
+     "id": "3625824c-eb44-48d7-a749-c61f6fed28c3",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 12
+    },
+    {
+     "id": "3a1bcd70-ace5-4a3c-a879-7886edcf84c6",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 10
+    },
+    {
+     "id": "6b29a574-d534-464e-ad74-34d1b3c01252",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 4.25
+    },
+    {
+     "id": "704124ee-01a8-4763-96a8-c632db401eb7",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 10
+    },
+    {
+     "id": "71c24498-bbe3-4d57-966d-15450bacef02",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 15
+    },
+    {
+     "id": "7a98c957-d09f-4896-8edc-2a64bc13254d",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 8
+    },
+    {
+     "id": "89688d5f-805a-40d8-8fc9-57abad2816a9",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 3,
+     "mean": 6.33
+    },
+    {
+     "id": "8e06c7b5-055d-40bb-9fc4-f687e98ba11e",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 7
+    },
+    {
+     "id": "8f05df70-e344-49c6-a48c-7196f1c6f34b",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 14
+    },
+    {
+     "id": "99e70ae0-8e85-4b2c-b4eb-bb51759d68db",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 9
+    },
+    {
+     "id": "a0c371ba-9d48-4488-aaff-b4d183d2e6cb",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 4
+    },
+    {
+     "id": "a2e9556d-4a3f-4b83-b81d-1a097e796cb1",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 3.75
+    },
+    {
+     "id": "ace52824-27ca-4f11-b630-38637ad3350e",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 3
+    },
+    {
+     "id": "b8696a93-7775-4f59-a324-06a9f80b1e1e",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 3
+    },
+    {
+     "id": "bbbd9262-0aa9-4734-b68d-c1dc0b20007e",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 11
+    },
+    {
+     "id": "bf838078-9c94-4cdf-9eb1-a16e05f50c65",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 12
+    },
+    {
+     "id": "c979820f-5159-4458-a3b4-4923b176e24e",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 11
+    },
+    {
+     "id": "cfd6f387-5dc3-427a-8cbc-06869ff5e885",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 3,
+     "mean": 2.67
+    },
+    {
+     "id": "df4700d1-b3c3-4d3d-bca9-5bf683bd958d",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 4
+    },
+    {
+     "id": "e503242a-5cab-444e-be6b-f8cd323277b5",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 5.5
+    },
+    {
+     "id": "e8b10c33-e1f7-4e42-b1a2-cf428db1549c",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 10
+    },
+    {
+     "id": "f31ffd0d-00af-4931-a7c4-0a7d7404daf1",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 12
+    },
+    {
+     "id": "fd6ca174-692f-48d1-8b33-75c807279d32",
+     "ai": "serpapi/google-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 11
+    },
+    {
+     "id": "0136ccd5-cd3f-45ae-9751-6e53ffa98daf",
+     "ai": "serpapi/naver-ai-mode",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 2.5
+    },
+    {
+     "id": "0e2a5604-e0a7-43e0-8920-f69d38681be2",
+     "ai": "serpapi/naver-ai-mode",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 9
+    },
+    {
+     "id": "3a1bcd70-ace5-4a3c-a879-7886edcf84c6",
+     "ai": "serpapi/naver-ai-mode",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 5
+    },
+    {
+     "id": "6b29a574-d534-464e-ad74-34d1b3c01252",
+     "ai": "serpapi/naver-ai-mode",
+     "trials": 4,
+     "mentions": 3,
+     "mean": 4.33
+    },
+    {
+     "id": "7a98c957-d09f-4896-8edc-2a64bc13254d",
+     "ai": "serpapi/naver-ai-mode",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 2.5
+    },
+    {
+     "id": "8eca8275-5a9b-4319-a9d4-ceca88e5e0ce",
+     "ai": "serpapi/naver-ai-mode",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 8
+    },
+    {
+     "id": "a2e9556d-4a3f-4b83-b81d-1a097e796cb1",
+     "ai": "serpapi/naver-ai-mode",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 3.5
+    },
+    {
+     "id": "cfd6f387-5dc3-427a-8cbc-06869ff5e885",
+     "ai": "serpapi/naver-ai-mode",
+     "trials": 4,
+     "mentions": 3,
+     "mean": 3.67
+    },
+    {
+     "id": "e00f5678-9623-4b7d-91e3-c3c7c74d3e3e",
+     "ai": "serpapi/naver-ai-mode",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 8
+    },
+    {
+     "id": "e122d0c3-a30e-47be-832a-79abaa780631",
+     "ai": "serpapi/naver-ai-mode",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 4
+    },
+    {
+     "id": "e503242a-5cab-444e-be6b-f8cd323277b5",
+     "ai": "serpapi/naver-ai-mode",
+     "trials": 4,
+     "mentions": 3,
+     "mean": 2
+    },
+    {
+     "id": "f20efe99-7ff8-4d56-885b-91174e08868c",
+     "ai": "serpapi/naver-ai-mode",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 7
+    },
+    {
+     "id": "fd6ca174-692f-48d1-8b33-75c807279d32",
+     "ai": "serpapi/naver-ai-mode",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 6.5
+    },
+    {
+     "id": "0136ccd5-cd3f-45ae-9751-6e53ffa98daf",
+     "ai": "serpapi/naver-ai-overview",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 2.5
+    },
+    {
+     "id": "1608db6b-640e-4841-a600-7512c43108b1",
+     "ai": "serpapi/naver-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 8
+    },
+    {
+     "id": "3a1bcd70-ace5-4a3c-a879-7886edcf84c6",
+     "ai": "serpapi/naver-ai-overview",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 4.5
+    },
+    {
+     "id": "3b5d1f9e-3aa8-4e43-8c04-11a4b5a33234",
+     "ai": "serpapi/naver-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 3
+    },
+    {
+     "id": "6b29a574-d534-464e-ad74-34d1b3c01252",
+     "ai": "serpapi/naver-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 7
+    },
+    {
+     "id": "7a98c957-d09f-4896-8edc-2a64bc13254d",
+     "ai": "serpapi/naver-ai-overview",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 3.5
+    },
+    {
+     "id": "8e06c7b5-055d-40bb-9fc4-f687e98ba11e",
+     "ai": "serpapi/naver-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 5
+    },
+    {
+     "id": "8eca8275-5a9b-4319-a9d4-ceca88e5e0ce",
+     "ai": "serpapi/naver-ai-overview",
+     "trials": 4,
+     "mentions": 3,
+     "mean": 7.33
+    },
+    {
+     "id": "99e70ae0-8e85-4b2c-b4eb-bb51759d68db",
+     "ai": "serpapi/naver-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 7
+    },
+    {
+     "id": "a2e9556d-4a3f-4b83-b81d-1a097e796cb1",
+     "ai": "serpapi/naver-ai-overview",
+     "trials": 4,
+     "mentions": 2,
+     "mean": 3
+    },
+    {
+     "id": "c979820f-5159-4458-a3b4-4923b176e24e",
+     "ai": "serpapi/naver-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 5
+    },
+    {
+     "id": "cfd6f387-5dc3-427a-8cbc-06869ff5e885",
+     "ai": "serpapi/naver-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 6
+    },
+    {
+     "id": "e122d0c3-a30e-47be-832a-79abaa780631",
+     "ai": "serpapi/naver-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 5
+    },
+    {
+     "id": "e503242a-5cab-444e-be6b-f8cd323277b5",
+     "ai": "serpapi/naver-ai-overview",
+     "trials": 4,
+     "mentions": 4,
+     "mean": 1
+    },
+    {
+     "id": "e8b10c33-e1f7-4e42-b1a2-cf428db1549c",
+     "ai": "serpapi/naver-ai-overview",
+     "trials": 4,
+     "mentions": 1,
+     "mean": 4
+    },
+    {
+     "id": "ef70b34a-168f-45e0-8578-cb9ec54238cd",
+     "ai": "serpapi/naver-ai-overview",
+     "trials": 4,
+     "mentions": 3,
+     "mean": 4.67
+    },
+    {
+     "id": "fd6ca174-692f-48d1-8b33-75c807279d32",
+     "ai": "serpapi/naver-ai-overview",
+     "trials": 4,
+     "mentions": 3,
+     "mean": 8.67
+    }
+   ],
+   "domains": [
+    [
+     "blog.naver.com",
+     3
+    ],
+    [
+     "youtube.com",
+     2
+    ],
+    [
+     "work24.go.kr",
+     2
+    ],
+    [
+     "lifeguide.news-click365.kr",
+     2
+    ],
+    [
+     "v.daum.net",
+     1
+    ],
+    [
+     "rain-maker.co.kr",
+     1
+    ],
+    [
+     "make2t.kr",
+     1
+    ],
+    [
+     "eduinfom.com",
+     1
+    ],
+    [
+     "news.jkn.co.kr",
+     1
+    ],
+    [
+     "naw.apprevw.com",
+     1
+    ],
+    [
+     "workwiz.co.kr",
+     1
+    ],
+    [
+     "gy-senior.com",
+     1
+    ],
+    [
+     "korealms.co.kr",
+     1
+    ],
+    [
+     "newsnjob.com",
+     1
+    ],
+    [
+     "secretkahuna.com",
+     1
+    ],
+    [
+     "moel.go.kr",
+     1
+    ],
+    [
+     "webzine.hrdkorea.or.kr",
+     1
+    ],
+    [
+     "emon.hrdkorea.or.kr",
+     1
+    ],
+    [
+     "honam.or.kr",
+     1
+    ],
+    [
+     "smhcowbank.tistory.com",
+     1
+    ]
+   ]
+  }
+ ],
+ "weeks": [
+  "2026-10-18",
+  "2026-10-25",
+  "2026-11-01",
+  "2026-11-08",
+  "2026-11-15",
+  "2026-11-22",
+  "2026-11-29",
+  "2026-12-06",
+  "2026-12-13",
+  "2026-12-20"
+ ],
+ "versions": {
+  "2026-10-18": null,
+  "2026-10-25": "4.0",
+  "2026-11-01": "4.2",
+  "2026-11-08": "4.2",
+  "2026-11-15": "4.3",
+  "2026-11-22": "4.3",
+  "2026-11-29": "4.3",
+  "2026-12-06": "7.0",
+  "2026-12-13": "7.1",
+  "2026-12-20": "7.2"
+ },
+ "trend": {
+  "문제 정의": {
+   "2026-10-18": 1
+  },
+  "학습 능력": {
+   "2026-10-18": 2
+  },
+  "설득력 있는 커뮤니케이션": {
+   "2026-10-18": 3
+  },
+  "AI 리터러시": {
+   "2026-10-18": 4
+  },
+  "AI": {
+   "2026-10-18": 5
+  },
+  "사이버보안": {
+   "2026-10-18": 6
+  },
+  "소프트웨어 개발": {
+   "2026-10-18": 7
+  },
+  "UX/UI": {
+   "2026-10-18": 8
+  },
+  "Make": {
+   "2026-10-18": 9
+  },
+  "Zapier": {
+   "2026-10-18": 10
+  },
+  "ChatGPT": {
+   "2026-10-18": 11
+  },
+  "AI 도구 활용 및 워크플로우 자동화 능력": {
+   "2026-10-18": 12
+  },
+  "Claude": {
+   "2026-10-18": 13
+  },
+  "클라우드 컴퓨팅": {
+   "2026-10-18": 14
+  },
+  "블록체인": {
+   "2026-10-18": 15
+  },
+  "데이터 분석": {
+   "2026-10-18": 16
+  },
+  "데이터 문해력 및 기본 코딩 사고력": {
+   "2026-10-18": 17
+  },
+  "SQL": {
+   "2026-10-18": 18,
+   "2026-10-25": 99,
+   "2026-11-01": 145,
+   "2026-11-08": 180,
+   "2026-11-15": 144,
+   "2026-11-22": 165,
+   "2026-11-29": 138
+  },
+  "Python": {
+   "2026-10-18": 19,
+   "2026-10-25": 1,
+   "2026-11-01": 1,
+   "2026-11-08": 1,
+   "2026-11-15": 1,
+   "2026-11-22": 1,
+   "2026-11-29": 1,
+   "2026-12-06": 1,
+   "2026-12-13": 1,
+   "2026-12-20": 1
+  },
+  "금융 문해력": {
+   "2026-10-18": 20
+  },
+  "질문하는 사고력": {
+   "2026-10-18": 21
+  },
+  "학습 민첩성": {
+   "2026-10-18": 22
+  },
+  "요양보호사": {
+   "2026-10-25": 2,
+   "2026-11-01": 3,
+   "2026-11-08": 4,
+   "2026-11-15": 4,
+   "2026-11-22": 4,
+   "2026-11-29": 4,
+   "2026-12-06": 2,
+   "2026-12-13": 2,
+   "2026-12-20": 2
+  },
+  "전기기능사": {
+   "2026-10-25": 3,
+   "2026-11-01": 2,
+   "2026-11-08": 2,
+   "2026-11-15": 2,
+   "2026-11-22": 2,
+   "2026-11-29": 3,
+   "2026-12-06": 4,
+   "2026-12-13": 3,
+   "2026-12-20": 3
+  },
+  "JavaScript": {
+   "2026-10-25": 4,
+   "2026-11-01": 4,
+   "2026-11-08": 3,
+   "2026-11-15": 3,
+   "2026-11-22": 3,
+   "2026-11-29": 2,
+   "2026-12-06": 3,
+   "2026-12-13": 4,
+   "2026-12-20": 4
+  },
+  "사회복지사": {
+   "2026-10-25": 5,
+   "2026-11-01": 12,
+   "2026-11-08": 9,
+   "2026-11-15": 8,
+   "2026-11-22": 11,
+   "2026-11-29": 11,
+   "2026-12-06": 11,
+   "2026-12-13": 14,
+   "2026-12-20": 10
+  },
+  "ADsP (데이터분석 준전문가)": {
+   "2026-10-25": 6,
+   "2026-11-01": 6,
+   "2026-11-08": 7,
+   "2026-11-15": 7,
+   "2026-11-22": 9,
+   "2026-11-29": 9,
+   "2026-12-06": 8,
+   "2026-12-13": 9,
+   "2026-12-20": 11
+  },
+  "컴퓨터활용능력 자격증": {
+   "2026-10-25": 7,
+   "2026-11-01": 24,
+   "2026-11-08": 24,
+   "2026-11-15": 11,
+   "2026-11-22": 14,
+   "2026-11-29": 12,
+   "2026-12-06": 12,
+   "2026-12-13": 21,
+   "2026-12-20": 22
+  },
+  "지게차운전기능사": {
+   "2026-10-25": 8,
+   "2026-11-01": 8,
+   "2026-11-08": 10,
+   "2026-11-15": 12,
+   "2026-11-22": 8,
+   "2026-11-29": 6,
+   "2026-12-06": 5,
+   "2026-12-13": 5,
+   "2026-12-20": 5
+  },
+  "산업안전기사": {
+   "2026-10-25": 9,
+   "2026-11-01": 5,
+   "2026-11-08": 5,
+   "2026-11-15": 5,
+   "2026-11-22": 7,
+   "2026-11-29": 8,
+   "2026-12-06": 7,
+   "2026-12-13": 8,
+   "2026-12-20": 7
+  },
+  "직업상담사 2급": {
+   "2026-10-25": 10,
+   "2026-11-01": 13,
+   "2026-11-08": 17,
+   "2026-11-15": 13,
+   "2026-11-22": 13,
+   "2026-11-29": 17,
+   "2026-12-06": 19,
+   "2026-12-13": 23,
+   "2026-12-20": 23
+  },
+  "SQLD": {
+   "2026-10-25": 11,
+   "2026-11-01": 9,
+   "2026-11-08": 8,
+   "2026-11-15": 6,
+   "2026-11-22": 5,
+   "2026-11-29": 5,
+   "2026-12-06": 6,
+   "2026-12-13": 6,
+   "2026-12-20": 6
+  },
+  "내일배움카드": {
+   "2026-10-25": 12,
+   "2026-11-01": 16,
+   "2026-11-08": 11,
+   "2026-11-15": 14,
+   "2026-11-22": 10,
+   "2026-11-29": 10,
+   "2026-12-06": 9,
+   "2026-12-13": 10,
+   "2026-12-20": 16
+  },
+  "C 언어": {
+   "2026-10-25": 13,
+   "2026-11-01": 15,
+   "2026-11-08": 16,
+   "2026-11-15": 17,
+   "2026-11-22": 23,
+   "2026-11-29": 27,
+   "2026-12-06": 26,
+   "2026-12-13": 26,
+   "2026-12-20": 26
+  },
+  "Java": {
+   "2026-10-25": 14,
+   "2026-11-01": 25,
+   "2026-11-08": 23,
+   "2026-11-15": 26,
+   "2026-11-22": 25,
+   "2026-11-29": 14,
+   "2026-12-06": 14,
+   "2026-12-13": 11,
+   "2026-12-20": 15
+  },
+  "컴퓨터활용능력 2급": {
+   "2026-10-25": 15,
+   "2026-11-01": 11,
+   "2026-11-08": 13,
+   "2026-11-15": 25,
+   "2026-11-22": 17,
+   "2026-11-29": 13,
+   "2026-12-06": 15,
+   "2026-12-13": 7,
+   "2026-12-20": 8
+  },
+  "주택관리사": {
+   "2026-10-25": 16,
+   "2026-11-01": 17,
+   "2026-11-08": 18,
+   "2026-11-15": 30,
+   "2026-11-22": 33,
+   "2026-11-29": 43,
+   "2026-12-06": 54,
+   "2026-12-13": 51,
+   "2026-12-20": 45
+  },
+  "Scratch": {
+   "2026-10-25": 17,
+   "2026-11-01": 21,
+   "2026-11-08": 22,
+   "2026-11-15": 22,
+   "2026-11-22": 21,
+   "2026-11-29": 20,
+   "2026-12-06": 17,
+   "2026-12-13": 13,
+   "2026-12-20": 12
+  },
+  "공조냉동기계기능사": {
+   "2026-10-25": 18,
+   "2026-11-01": 14,
+   "2026-11-08": 14,
+   "2026-11-15": 10,
+   "2026-11-22": 12,
+   "2026-11-29": 15,
+   "2026-12-06": 23,
+   "2026-12-13": 19,
+   "2026-12-20": 14
+  },
+  "에너지관리기능사": {
+   "2026-10-25": 19,
+   "2026-11-01": 18,
+   "2026-11-08": 15,
+   "2026-11-15": 15,
+   "2026-11-22": 16,
+   "2026-11-29": 19,
+   "2026-12-06": 24,
+   "2026-12-13": 18,
+   "2026-12-20": 13
+  },
+  "전기기사": {
+   "2026-10-25": 20,
+   "2026-11-01": 10,
+   "2026-11-08": 12,
+   "2026-11-15": 19,
+   "2026-11-22": 18,
+   "2026-11-29": 21,
+   "2026-12-06": 20,
+   "2026-12-13": 20,
+   "2026-12-20": 18
+  },
+  "오픽": {
+   "2026-10-25": 21,
+   "2026-11-01": 23,
+   "2026-11-08": 25,
+   "2026-11-15": 34,
+   "2026-11-22": 45,
+   "2026-11-29": 56,
+   "2026-12-06": 48,
+   "2026-12-13": 46,
+   "2026-12-20": 40
+  },
+  "HTML and CSS": {
+   "2026-10-25": 22,
+   "2026-11-01": 34,
+   "2026-11-08": 47,
+   "2026-11-15": 55
+  },
+  "중장년내일센터": {
+   "2026-10-25": 23,
+   "2026-11-01": 19,
+   "2026-11-08": 20,
+   "2026-11-15": 16,
+   "2026-11-22": 15,
+   "2026-11-29": 18,
+   "2026-12-06": 16,
+   "2026-12-13": 15,
+   "2026-12-20": 21
+  },
+  "전산회계 자격증": {
+   "2026-10-25": 24,
+   "2026-11-01": 28,
+   "2026-11-08": 26,
+   "2026-11-15": 18,
+   "2026-11-22": 19,
+   "2026-11-29": 16,
+   "2026-12-06": 13,
+   "2026-12-13": 16,
+   "2026-12-20": 17
+  },
+  "전산세무 자격증": {
+   "2026-10-25": 25,
+   "2026-11-01": 29,
+   "2026-11-08": 30,
+   "2026-11-15": 29,
+   "2026-11-22": 31,
+   "2026-11-29": 33,
+   "2026-12-06": 29,
+   "2026-12-13": 27,
+   "2026-12-20": 28
+  },
+  "정보처리기사": {
+   "2026-10-25": 26,
+   "2026-11-01": 22,
+   "2026-11-08": 27,
+   "2026-11-15": 24,
+   "2026-11-22": 26,
+   "2026-11-29": 24,
+   "2026-12-06": 21,
+   "2026-12-13": 22,
+   "2026-12-20": 19
+  },
+  "컴퓨터활용능력 1급": {
+   "2026-10-25": 27,
+   "2026-11-01": 7,
+   "2026-11-08": 6,
+   "2026-11-15": 9,
+   "2026-11-22": 6,
+   "2026-11-29": 7,
+   "2026-12-06": 10,
+   "2026-12-13": 12,
+   "2026-12-20": 9
+  },
+  "전기산업기사": {
+   "2026-10-25": 28,
+   "2026-11-01": 36,
+   "2026-11-08": 33,
+   "2026-11-15": 45,
+   "2026-11-22": 38,
+   "2026-11-29": 36,
+   "2026-12-06": 43,
+   "2026-12-13": 43,
+   "2026-12-20": 33
+  },
+  "소방설비기사": {
+   "2026-10-25": 29,
+   "2026-11-01": 32,
+   "2026-11-08": 40,
+   "2026-11-15": 42,
+   "2026-11-22": 60,
+   "2026-11-29": 97,
+   "2026-12-06": 53,
+   "2026-12-13": 59,
+   "2026-12-20": 55
+  },
+  "CSS": {
+   "2026-10-25": 30,
+   "2026-11-01": 20,
+   "2026-11-08": 19,
+   "2026-11-15": 20,
+   "2026-11-22": 24,
+   "2026-11-29": 26,
+   "2026-12-06": 37,
+   "2026-12-13": 39,
+   "2026-12-20": 30
+  },
+  "승강기기능사": {
+   "2026-10-25": 31,
+   "2026-11-01": 31,
+   "2026-11-08": 31,
+   "2026-11-15": 28,
+   "2026-11-22": 34,
+   "2026-11-29": 37,
+   "2026-12-06": 44,
+   "2026-12-13": 41,
+   "2026-12-20": 37
+  },
+  "TOEIC Speaking test": {
+   "2026-10-25": 32,
+   "2026-11-01": 46,
+   "2026-11-08": 63,
+   "2026-11-15": 86
+  },
+  "HTML5": {
+   "2026-10-25": 33,
+   "2026-11-01": 47,
+   "2026-11-08": 45,
+   "2026-11-15": 54,
+   "2026-11-22": 89,
+   "2026-11-29": 82
+  },
+  "전산회계 1급": {
+   "2026-10-25": 34,
+   "2026-11-01": 33,
+   "2026-11-08": 28,
+   "2026-11-15": 23,
+   "2026-11-22": 22,
+   "2026-11-29": 28,
+   "2026-12-06": 28,
+   "2026-12-13": 28,
+   "2026-12-20": 31
+  },
+  "건설안전기사": {
+   "2026-10-25": 35,
+   "2026-11-01": 42,
+   "2026-11-08": 34,
+   "2026-11-15": 37,
+   "2026-11-22": 49,
+   "2026-11-29": 39,
+   "2026-12-06": 39,
+   "2026-12-13": 32,
+   "2026-12-20": 34
+  },
+  "토익": {
+   "2026-10-25": 36,
+   "2026-11-01": 39,
+   "2026-11-08": 53,
+   "2026-11-15": 65,
+   "2026-11-22": 56,
+   "2026-11-29": 57,
+   "2026-12-06": 52,
+   "2026-12-13": 49,
+   "2026-12-20": 93
+  },
+  "Kotlin": {
+   "2026-10-25": 37,
+   "2026-11-01": 38,
+   "2026-11-08": 37,
+   "2026-11-15": 40,
+   "2026-11-22": 40,
+   "2026-11-29": 40,
+   "2026-12-06": 38,
+   "2026-12-13": 36,
+   "2026-12-20": 38
+  },
+  "Swift (프로그래밍 언어)": {
+   "2026-10-25": 38,
+   "2026-11-01": 41,
+   "2026-11-08": 41,
+   "2026-11-15": 47,
+   "2026-11-22": 51,
+   "2026-11-29": 47,
+   "2026-12-06": 45,
+   "2026-12-13": 40,
+   "2026-12-20": 39
+  },
+  "고용24": {
+   "2026-10-25": 39,
+   "2026-11-01": 27,
+   "2026-11-08": 29,
+   "2026-11-15": 27,
+   "2026-11-22": 27,
+   "2026-11-29": 35,
+   "2026-12-06": 27,
+   "2026-12-13": 29,
+   "2026-12-20": 35
+  },
+  "재경관리사": {
+   "2026-10-25": 40,
+   "2026-11-01": 30,
+   "2026-11-08": 32,
+   "2026-11-15": 33,
+   "2026-11-22": 32,
+   "2026-11-29": 22,
+   "2026-12-06": 18,
+   "2026-12-13": 17,
+   "2026-12-20": 20
+  },
+  "CIA 자격증": {
+   "2026-10-25": 41,
+   "2026-11-01": 55,
+   "2026-11-08": 71,
+   "2026-11-15": 77
+  },
+  "소방안전관리자 1급": {
+   "2026-10-25": 42,
+   "2026-11-01": 59,
+   "2026-11-08": 55,
+   "2026-11-15": 119,
+   "2026-11-29": 78,
+   "2026-12-06": 85,
+   "2026-12-13": 89,
+   "2026-12-20": 87
+  },
+  "PMP 자격증": {
+   "2026-10-25": 43,
+   "2026-11-01": 53,
+   "2026-11-08": 48,
+   "2026-11-15": 57,
+   "2026-11-22": 43,
+   "2026-11-29": 44,
+   "2026-12-06": 42,
+   "2026-12-13": 45,
+   "2026-12-20": 51
+  },
+  "산림기능사": {
+   "2026-10-25": 44,
+   "2026-11-01": 45,
+   "2026-11-08": 54,
+   "2026-11-15": 35,
+   "2026-11-22": 50,
+   "2026-11-29": 55,
+   "2026-12-06": 59,
+   "2026-12-13": 75,
+   "2026-12-20": 102
+  },
+  "경비지도사": {
+   "2026-10-25": 45,
+   "2026-11-01": 61,
+   "2026-11-08": 75,
+   "2026-11-15": 44,
+   "2026-11-22": 47,
+   "2026-11-29": 45,
+   "2026-12-06": 46,
+   "2026-12-13": 64,
+   "2026-12-20": 97
+  },
+  "공인노무사": {
+   "2026-10-25": 46,
+   "2026-11-01": 64,
+   "2026-11-08": 78,
+   "2026-11-15": 83
+  },
+  "MDN": {
+   "2026-10-25": 47,
+   "2026-11-01": 66,
+   "2026-11-08": 52,
+   "2026-11-15": 63,
+   "2026-11-22": 82,
+   "2026-11-29": 74,
+   "2026-12-13": 69,
+   "2026-12-20": 71
+  },
+  "무역영어": {
+   "2026-10-25": 48,
+   "2026-11-01": 68,
+   "2026-11-08": 85,
+   "2026-11-15": 91
+  },
+  "빅데이터분석기사": {
+   "2026-10-25": 49,
+   "2026-11-01": 69,
+   "2026-11-08": 61,
+   "2026-11-15": 59,
+   "2026-11-22": 62,
+   "2026-11-29": 51,
+   "2026-12-06": 55,
+   "2026-12-13": 56,
+   "2026-12-20": 42
+  },
+  "GTQ": {
+   "2026-10-25": 50,
+   "2026-11-01": 70,
+   "2026-11-08": 87,
+   "2026-11-15": 94
+  },
+  "ERP정보관리사": {
+   "2026-10-25": 51,
+   "2026-11-01": 40,
+   "2026-11-08": 38,
+   "2026-11-15": 48,
+   "2026-11-22": 58,
+   "2026-11-29": 58,
+   "2026-12-06": 57,
+   "2026-12-13": 50,
+   "2026-12-20": 36
+  },
+  "한식조리기능사": {
+   "2026-10-25": 52,
+   "2026-11-01": 37,
+   "2026-11-08": 39,
+   "2026-11-15": 41,
+   "2026-11-22": 36,
+   "2026-11-29": 29,
+   "2026-12-06": 25,
+   "2026-12-13": 25,
+   "2026-12-20": 25
+  },
+  "FAT 1급": {
+   "2026-10-25": 54,
+   "2026-11-01": 35,
+   "2026-11-08": 36,
+   "2026-11-15": 53,
+   "2026-11-22": 64,
+   "2026-11-29": 86,
+   "2026-12-20": 67
+  },
+  "한국사능력검정시험": {
+   "2026-10-25": 55,
+   "2026-11-01": 75,
+   "2026-11-08": 94,
+   "2026-11-15": 39,
+   "2026-11-22": 39,
+   "2026-11-29": 41,
+   "2026-12-06": 36,
+   "2026-12-13": 35,
+   "2026-12-20": 44
+  },
+  "학점은행제": {
+   "2026-10-25": 56,
+   "2026-11-01": 76,
+   "2026-11-08": 49,
+   "2026-11-15": 67,
+   "2026-11-22": 77,
+   "2026-11-29": 70,
+   "2026-12-06": 128,
+   "2026-12-13": 103,
+   "2026-12-20": 101
+  },
+  "조경기능사": {
+   "2026-10-25": 59,
+   "2026-11-01": 50,
+   "2026-11-08": 50,
+   "2026-11-15": 118,
+   "2026-11-22": 120,
+   "2026-11-29": 109,
+   "2026-12-06": 63,
+   "2026-12-13": 62,
+   "2026-12-20": 61
+  },
+  "전산세무 2급": {
+   "2026-10-25": 63,
+   "2026-11-01": 49,
+   "2026-11-08": 42,
+   "2026-11-15": 32,
+   "2026-11-22": 28,
+   "2026-11-29": 32,
+   "2026-12-06": 32,
+   "2026-12-13": 31,
+   "2026-12-20": 32
+  },
+  "HTML": {
+   "2026-10-25": 68,
+   "2026-11-01": 26,
+   "2026-11-08": 21,
+   "2026-11-15": 21,
+   "2026-11-22": 20,
+   "2026-11-29": 25,
+   "2026-12-06": 35,
+   "2026-12-13": 33,
+   "2026-12-20": 29
+  },
+  "공인중개사": {
+   "2026-10-25": 73,
+   "2026-11-01": 100,
+   "2026-11-08": 60,
+   "2026-11-15": 36,
+   "2026-11-22": 37,
+   "2026-11-29": 38,
+   "2026-12-06": 31,
+   "2026-12-13": 30,
+   "2026-12-20": 27
+  },
+  "굴착기운전기능사": {
+   "2026-10-25": 76,
+   "2026-11-01": 62,
+   "2026-11-08": 70,
+   "2026-11-15": 58,
+   "2026-11-22": 35,
+   "2026-11-29": 34,
+   "2026-12-06": 33,
+   "2026-12-13": 34,
+   "2026-12-20": 49
+  },
+  "HRD-Net": {
+   "2026-10-25": 82,
+   "2026-11-01": 111,
+   "2026-11-08": 65,
+   "2026-11-15": 43,
+   "2026-11-22": 57,
+   "2026-11-29": 54,
+   "2026-12-06": 69,
+   "2026-12-13": 102,
+   "2026-12-20": 100
+  },
+  "중장년 경력지원제": {
+   "2026-10-25": 83,
+   "2026-11-01": 113,
+   "2026-11-08": 133,
+   "2026-11-15": 100,
+   "2026-11-22": 76,
+   "2026-11-29": 49,
+   "2026-12-06": 47,
+   "2026-12-13": 48,
+   "2026-12-20": 52
+  },
+  "C++": {
+   "2026-10-25": 91,
+   "2026-11-01": 48,
+   "2026-11-08": 35,
+   "2026-11-15": 31,
+   "2026-11-22": 30,
+   "2026-11-29": 30,
+   "2026-12-06": 34,
+   "2026-12-13": 44,
+   "2026-12-20": 43
+  },
+  "소방안전관리자 (1급, 2급)": {
+   "2026-11-01": 43,
+   "2026-11-08": 43,
+   "2026-11-15": 49,
+   "2026-11-22": 46,
+   "2026-11-29": 46,
+   "2026-12-06": 40,
+   "2026-12-13": 47,
+   "2026-12-20": 46
+  },
+  "TOEIC Speaking (토익스피킹)": {
+   "2026-11-01": 44,
+   "2026-11-08": 46,
+   "2026-11-15": 73,
+   "2026-11-22": 53,
+   "2026-11-29": 60,
+   "2026-12-06": 50,
+   "2026-12-13": 53,
+   "2026-12-20": 56
+  },
+  "병원동행매니저": {
+   "2026-11-01": 52,
+   "2026-11-08": 51,
+   "2026-11-15": 51,
+   "2026-11-22": 48,
+   "2026-11-29": 61,
+   "2026-12-06": 82,
+   "2026-12-13": 109
+  },
+  "MOS": {
+   "2026-11-01": 60,
+   "2026-11-08": 44,
+   "2026-11-15": 46,
+   "2026-11-22": 42,
+   "2026-11-29": 50,
+   "2026-12-06": 75,
+   "2026-12-20": 74
+  },
+  "C#": {
+   "2026-11-01": 78,
+   "2026-11-08": 56,
+   "2026-11-15": 61,
+   "2026-11-22": 44,
+   "2026-11-29": 42,
+   "2026-12-06": 41,
+   "2026-12-13": 37,
+   "2026-12-20": 41
+  },
+  "Unity": {
+   "2026-11-01": 79,
+   "2026-11-08": 58,
+   "2026-11-15": 64,
+   "2026-11-22": 54,
+   "2026-11-29": 48,
+   "2026-12-06": 56,
+   "2026-12-13": 55,
+   "2026-12-20": 48
+  },
+  "유통관리사 2급": {
+   "2026-11-01": 82,
+   "2026-11-08": 83,
+   "2026-11-15": 50,
+   "2026-11-22": 52,
+   "2026-11-29": 59,
+   "2026-12-06": 72,
+   "2026-12-13": 100
+  },
+  "전산회계운용사": {
+   "2026-11-08": 82,
+   "2026-11-15": 87,
+   "2026-11-22": 59,
+   "2026-11-29": 53,
+   "2026-12-06": 49,
+   "2026-12-13": 38,
+   "2026-12-20": 47
+  },
+  "주택관리사(보)": {
+   "2026-11-15": 38,
+   "2026-11-22": 29,
+   "2026-11-29": 23,
+   "2026-12-06": 22,
+   "2026-12-13": 24,
+   "2026-12-20": 24
+  },
+  "C": {
+   "2026-11-15": 69,
+   "2026-11-22": 41,
+   "2026-11-29": 31,
+   "2026-12-06": 30,
+   "2026-12-13": 42,
+   "2026-12-20": 50
+  }
+ }
+}
