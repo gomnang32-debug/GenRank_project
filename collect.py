@@ -1,3 +1,4 @@
+import http.client
 import json
 import os
 import re
@@ -55,7 +56,7 @@ def fetch(url, headers=None):
                 time.sleep(3 * (attempt + 1))
                 continue
             raise RuntimeError(f"요청 실패 {e.code}: {place}")
-        except (urllib.error.URLError, TimeoutError) as e:
+        except (urllib.error.URLError, http.client.HTTPException, OSError) as e:  #서버가 말없이 끊는 경우까지
             if attempt < 2:
                 time.sleep(3 * (attempt + 1))
                 continue
@@ -352,14 +353,17 @@ def db_history():
     return dict(sorted(history.items())[-8:])     #최근 8주만 사용
 
 
-def db_save(week, year, questions, certs, stats_new):
-    db.upsert("certs", list({c["name"]: {"name": c["name"], "code": c["code"]} for c in certs}.values()), "name")
-    db.upsert("ai_ranks", list({c["name"]: {"week": week, "name": c["name"], "rank": c["ai_rank"], "slug": c["ai_slug"]}
-                                for c in certs if c["ai_rank"] is not None}.values()), "week,name")
+def db_stats_save(year, stats_new):
     rows = [{"year": year, "code": code, "age": age, "recv": a["recv"], "exam": a["exam"], "pass": a["pass"],
              "total": got["total"]} for code, got in stats_new.items() for age, a in got["ages"].items()]
     if rows:
         db.upsert("age_stats", rows, "year,code,age")
+
+
+def db_save(week, year, questions, certs, stats_new):
+    db.upsert("certs", list({c["name"]: {"name": c["name"], "code": c["code"]} for c in certs}.values()), "name")
+    db.upsert("ai_ranks", list({c["name"]: {"week": week, "name": c["name"], "rank": c["ai_rank"], "slug": c["ai_slug"]}
+                                for c in certs if c["ai_rank"] is not None}.values()), "week,name")
     sched = list({(c["code"], s["round"]): {"code": c["code"], **s}
                   for c in certs if c["code"] for s in c["schedule"]}.values())  #같은 회차가 두 번 오면 하나만
     if sched:
@@ -407,13 +411,20 @@ def main():
             except QuotaError:
                 stopped = i
                 break
+            except RuntimeError as e:             #한 종목이 실패해도 나머지는 계속
+                print(f"    {codes[n][1]} 건너뜀: {e}")
+                continue
             if stats[code]["ages"]:
                 stats_new[code] = stats[code]
             if i % 25 == 0:
                 print(f"    {i}/{len(names)}개")
+                if use_db:
+                    db_stats_save(year, stats_new)
+        if use_db:
+            db_stats_save(year, stats_new)
         if stopped:
             print(f"  오늘 호출 한도에 걸려 {stopped - 1}/{len(names)}개까지 받음. 내일 다시 실행하면 이어서 받습니다.")
-            names = [n for n in names if codes[n][0] in stats]
+        names = [n for n in names if codes[n][0] in stats]
         empty = [codes[n][1] for n in names if not stats[codes[n][0]]["ages"]]
         if empty:
             print(f"  {year}년 취득자가 없는 종목 {len(empty)}개 (시행 안 했거나 폐지된 종목 등)")
@@ -423,18 +434,22 @@ def main():
         history[week] = {n: v["rank"] for n, v in ranks.items()}
         history = dict(sorted(history.items())[-8:])
 
-        certs, sched_fail = [], 0
+        certs, sched_fail, misses, this = [], 0, 0, date.today().year
+        before = {c["code"]: c["schedule"] for c in old.get("certs") or [] if c.get("code")}
         for n in names:
             code, title, field = codes[n]
             got = stats.get(code) or {"ages": {}, "total": 0}
-            try:
-                schedule = get_schedule(data_key, code, date.today().year)
-                try:                              #연말에는 다음 해 일정이 먼저 필요함
-                    schedule += get_schedule(data_key, code, date.today().year + 1)
+            schedule = before.get(code, [])
+            if misses < 5:                        #연달아 막히면 더 부르지 않고 지난번 일정을 씀
+                try:
+                    got_s = []
+                    for y in ([this, this + 1] if date.today().month >= 11 else [this]):
+                        got_s += get_schedule(data_key, code, y)
+                    schedule, misses = got_s or schedule, 0
                 except (RuntimeError, ValueError, KeyError, AttributeError):
-                    pass
-            except (RuntimeError, ValueError, KeyError, AttributeError):
-                schedule, sched_fail = [], sched_fail + 1
+                    misses, sched_fail = misses + 1, sched_fail + 1
+            else:
+                sched_fail += 1
             g = ranks.get(n, {})
             certs.append({"code": code, "name": title, "ai_rank": g.get("rank"), "ai_slug": g.get("slug"),
                           "ai_trend": [{"week": w, "rank": h.get(n)} for w, h in history.items()],
