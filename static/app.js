@@ -74,12 +74,12 @@
     if (push !== false && history.replaceState) {
       var u = new URL(location.href); u.searchParams.set('age', age); history.replaceState(null, '', u);
     }
-    apply();
+    apply(); if (ready) situ();
     return true;
   }
 
   //검색·정렬·더 보기 (보이는 나이대 칸에만 적용)
-  var open = false;
+  var open = false, ready = false;
   function apply() {
     var list = document.querySelector('.panel:not([hidden]) .grid'); if (!list) return;
     var p = list.closest('.panel');
@@ -251,56 +251,87 @@
   function aiText(c) { return c.ai ? 'AI 언급 ' + c.ai + '위' : 'AI 언급 없음'; }
   function situ() {
     var box = document.getElementById('situ'); if (!box) return;
-    var sel = box.querySelectorAll('select'), pick = {};
-    sel.forEach(function (x) { pick[x.dataset.k] = x.value; });
+    var pick = {}, age = curAge();
+    box.querySelectorAll('select').forEach(function (x) { pick[x.dataset.k] = x.value; });
     put(SITKEY, JSON.stringify(pick));
-    var list = box.querySelector('.situlist');
+    box.querySelector('.agenow').textContent = age === '전체' ? '전 연령' : age;
+    box.querySelectorAll('.tries button').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.dataset.group === pick.group && b.dataset.goal === pick.goal);
+    });
+    var list = box.querySelector('.situlist'), sum = box.querySelector('.situsum');
+    //조건을 고르기 전에는 아래 전체 순위와 같은 목록이 되므로 보여 주지 않음
+    if (!pick.group && !pick.goal && !pick.when) { list.innerHTML = ''; sum.hidden = true; return; }
     loadCerts(function (all) {
-      if (!all) { list.innerHTML = '<li class="empty">자격증 정보를 불러오지 못했습니다.</li>'; return; }
-      var age = curAge(), rows = [];
+      list.innerHTML = ''; sum.hidden = false;
+      if (!all) { sum.textContent = '자격증 정보를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.'; return; }
+      var rows = [];
       Object.keys(all).forEach(function (code) {
-        var c = all[code], a = (c.ages || {})[age] || {};
-        if (!a.rank) return;
-        if (pick.group && c.group !== pick.group) return;
-        if (pick.goal === 'spec' && !/기사$|2급$|1급$/.test(c.name) || pick.goal === 'spec' && /기능사$/.test(c.name)) return;
-        if (pick.goal === 'skill' && !/기능사$/.test(c.name)) return;
+        var c = all[code], a = (c.ages || {})[age] || {}, skill = /기능사$/.test(c.name);
+        if (!a.rank || (pick.group && c.group !== pick.group)) return;
+        if (pick.goal === 'spec' && (skill || !/(기사|2급|1급)$/.test(c.name.replace(/\(.*\)$/, '')))) return;
+        if (pick.goal === 'skill' && !skill) return;
         var s = nextRound(c);
         if (pick.when && (!s || daysUntil(s.recv_start) > +pick.when)) return;
         rows.push({ code: code, c: c, a: a, s: s });
       });
       rows.sort(function (x, y) { return x.a.rank - y.a.rank; });
-      list.innerHTML = '';
-      if (!rows.length) { list.innerHTML = '<li class="empty">조건에 맞는 자격증이 없습니다. 조건을 하나 풀어 보세요.</li>'; return; }
-      rows.slice(0, 5).forEach(function (r, i) {
+      if (!rows.length) { sum.textContent = '조건에 맞는 자격증이 없습니다. 조건을 하나 풀거나 나이대를 바꿔 보세요.'; return; }
+      sum.textContent = '조건에 맞는 자격증 ' + rows.length + '개' + (rows.length > 3 ? ' 가운데 취득자가 많은 3개' : '');
+      rows.slice(0, 3).forEach(function (r, i) {
         var li = el('li'), a = el('a'); a.href = 'cert/' + r.code + '.html';
-        var no = el('span', 'sno num', String(i + 1));
-        var main = el('span', 'pn'); main.append(el('b', null, r.c.name));
-        var why = [age + ' 취득 ' + r.a.rank + '위', aiText(r.c)];
-        if (r.a.rate != null) why.push('합격률 ' + r.a.rate + '%');
-        main.append(el('small', null, why.join(' · ')));
-        //추천 근거: 또래 취득 순위와 AI 언급 순위를 함께 읽어 한 줄로
-        var reason, peer = age === '전체' ? '사람들이' : '또래가';
-        if (!r.c.ai) reason = peer + ' 많이 땄지만 AI 답변에는 나오지 않습니다.';
+        var peer = age === '전체' ? '사람들이' : '또래가', reason;
+        if (!r.c.ai) reason = peer + ' 땄지만 AI 답변에는 나오지 않습니다.';
         else if (r.c.ai - r.a.rank >= 10) reason = peer + ' 딴 만큼 AI가 자주 말하지는 않습니다.';
         else if (r.a.rank - r.c.ai >= 10) reason = 'AI가 말하는 것보다 ' + peer + ' 적게 땄습니다.';
         else reason = 'AI 언급 순위와 실제 취득 순위가 비슷합니다.';
-        if (pick.group) reason = pick.group + ' 분야 · ' + reason;
-        main.append(el('span', 'sreason', reason));
-        var when = el('span', 'swhen', r.s ? (daysUntil(r.s.recv_start) > 0 ? '접수 D-' + daysUntil(r.s.recv_start) : '접수 중') : '');
-        a.append(no, main);
-        a.append(when); li.append(a); list.append(li);
+        a.append(el('span', 'sno num', String(i + 1)), el('b', 'sname', r.c.name), el('span', 'scnt num', r.a.n.toLocaleString() + '명 취득'));
+        var dl = el('dl');
+        [['실제 취득', r.a.rank + '위'], ['AI 언급', r.c.ai ? r.c.ai + '위' : '없음']].forEach(function (x) {
+          var w = el('div'); w.append(el('dt', null, x[0]), el('dd', 'num', x[1])); dl.append(w);
+        });
+        a.append(dl, el('span', 'sreason', reason));
+        if (r.s) a.append(el('span', 'swhen', '원서접수 ' + label(r.s)));
+        li.append(a); list.append(li);
       });
     });
   }
   (function () {
     var box = document.getElementById('situ'); if (!box) return;
     var saved = {}; try { saved = JSON.parse(get(SITKEY, '{}')); } catch (e) {}
+    function set(x, v) { x.value = v; if (x.selectedIndex < 0) x.value = ''; }
     box.querySelectorAll('select').forEach(function (x) {
-      if (saved[x.dataset.k] != null) x.value = saved[x.dataset.k];
+      if (saved[x.dataset.k] != null) set(x, saved[x.dataset.k]);
       x.addEventListener('change', situ);
     });
-    radios.forEach(function (r) { r.addEventListener('change', situ); });
-    situ();
+    box.querySelectorAll('.tries button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var on = b.getAttribute('aria-pressed') === 'true';
+        box.querySelectorAll('select').forEach(function (x) { set(x, on ? '' : (b.dataset[x.dataset.k] || '')); });
+        situ();
+      });
+    });
+    ready = true; situ();
+  })();
+
+  //지금 보는 구역을 위쪽 메뉴에 표시
+  (function () {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.bar nav a')), home = document.querySelector('.hero');
+    if (!home) return;
+    var spots = links.map(function (a) { return { a: a, el: a.hash ? document.getElementById(a.hash.slice(1)) : null }; })
+      .filter(function (x) { return x.el; });
+    var first = links[0], wait = false;
+    function mark() {
+      wait = false;
+      var now = first, line = innerHeight * 0.35;
+      spots.forEach(function (x) { if (x.el.getBoundingClientRect().top <= line) now = x.a; });
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) now = spots[spots.length - 1].a;
+      links.forEach(function (a) {
+        a.classList.toggle('on', a === now);
+        if (a === now) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+      });
+    }
+    addEventListener('scroll', function () { if (!wait) { wait = true; requestAnimationFrame(mark); } }, { passive: true });
+    mark();
   })();
 
   //두 자격증 비교

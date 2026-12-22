@@ -142,8 +142,9 @@ def page(title, desc, path, body, data, now, noindex=False, og=None):
     robots = "<meta name='robots' content='noindex'>" if noindex else ""
     url = f"{SITE_URL}/{path}"
     root = "../" * path.count("/")
-    nav = [("index.html", "grid", "처음"), ("index.html#situ", "find", "맞춤 찾기"), ("compare.html", "vs", "두 개 비교"),
-           ("index.html#sheet", "sheet", "나이대별"), ("saved.html", "mark", "보관함"), ("index.html#about", "info", "데이터 기준")]
+    nav = [("index.html", "grid", "처음"), ("index.html#sheet", "sheet", "나이대별"), ("index.html#situ", "find", "맞춤 찾기"),
+           ("index.html#list", "list", "전체 순위"), ("index.html#about", "info", "데이터 기준"),
+           ("compare.html", "vs", "두 개 비교"), ("saved.html", "mark", "보관함")]
     side = "".join(f"<a href='{root}{h}'{' class=on aria-current=page' if h == now else ''}>{svg(i)}<span>{t}</span>"
                    f"{'<b id=savedCount></b>' if h == 'saved.html' else ''}</a>" for h, i, t in nav)
     return f"""<!doctype html>
@@ -211,7 +212,7 @@ def card(c, age, r, base, total, data):
         cap += " · 표본 적음"
     elif idx and idx >= INDEX_CUT:
         cap = f"{who(age)} 취득자 · 비중 평균의 {idx:.1f}배"
-    return (f"<li class='card{' first' if p == 1 else ''}' data-name='{esc(c['name'])} {grade(c['name'])} {esc(field_of(c))}' "
+    return (f"<li class='card{' first' if p == 1 else ' top' if p <= 3 else ''}' data-name='{esc(c['name'])} {grade(c['name'])} {esc(field_of(c))}' "
             f"data-gap='{gap}' data-peer='{p}' data-ai='{c['ai_rank'] or 9999}'>"
             f"<div class='ctop'><span class='rk num'>{p}<small>위</small></span>"
             f"<button class='save' data-code='{esc(c['code'])}' aria-pressed='false' aria-label='{esc(c['name'])} 보관함에 넣기'></button></div>"
@@ -231,13 +232,15 @@ def when_note(data):
             f"실제 취득은 {esc(data['stat_year'])}년 통계입니다. 시점이 다른 두 데이터를 비교한 참고 지표입니다.</p>")
 
 
-def pick_list(items, age, total, r):
-    return "".join(
-        f"<li><a href='cert/{esc(c['code'])}.html'><span class='pn'><b>{esc(c['name'])}</b>"
-        f"<small class='num'>{recv(c, age):,}명 취득</small></span>"
-        f"<span class='pr'><small>실제</small><b class='num'>{r['rank'][c['name']]}위</b></span>"
-        f"<span class='pr'><small>AI 언급</small><b class='num{'' if ai_in(c) else ' low'}'>{ai_label(c, total)}</b></span></a></li>"
-        for c in items[:4])
+def pick_list(items, age, total, r, main):
+    #main: 크게 보여 줄 순위 (real 또는 ai)
+    out = ""
+    for c in items[:3]:
+        real = f"<span class='pr{' main' if main == 'real' else ''}'><small>실제 취득</small><b class='num'>{r['rank'][c['name']]}위</b></span>"
+        ai = f"<span class='pr{' main' if main == 'ai' else ''}'><small>AI 언급</small><b class='num'>{ai_label(c, total)}</b></span>"
+        out += (f"<li><a href='cert/{esc(c['code'])}.html'><span class='pn'><b>{esc(c['name'])}</b>"
+                f"<small class='num'>{recv(c, age):,}명 취득</small></span>{real + ai if main == 'real' else ai + real}</a></li>")
+    return out
 
 
 def slope(data, age, r):
@@ -245,16 +248,15 @@ def slope(data, age, r):
     top = r["top"]
     right = sorted(top, key=lambda c: (c["ai_rank"] is None, c["ai_rank"] or 0))
     spot = {c["name"]: i for i, c in enumerate(right)}
-    H = 36
-    lines = "".join(f"<line x1='0' y1='{i * H + H // 2}' x2='100' y2='{spot[c['name']] * H + H // 2}' class='{'on' if ai_in(c) else 'off'}'/>"
-                    for i, c in enumerate(top))
+    lines = "".join(f"<line x1='0' y1='{i * 2 + 1}' x2='100' y2='{spot[c['name']] * 2 + 1}' class='{'on' if ai_in(c) else 'off'}'/>"
+                    for i, c in sorted(enumerate(top), key=lambda x: ai_in(x[1])))
     left = "".join(f"<li class='{'on' if ai_in(c) else 'off'}'><a href='cert/{esc(c['code'])}.html'><b class='num'>{i}</b>"
                    f"<span>{esc(c['name'])}</span></a><span class='sr'>AI 언급 {ai_label(c, data['ai_total'])}</span></li>"
                    for i, c in enumerate(top, 1))
     rt = "".join(f"<li class='{'on' if ai_in(c) else 'off'}'><b class='num'>{c['ai_rank'] or '없음'}</b><span>{esc(c['name'])}</span></li>" for c in right)
-    return (f"<div class='slope'><p class='sh'><span>실제로 많이 딴 순위</span><span>AI 답변 속 순위</span></p>"
-            f"<div class='sb'><ol>{left}</ol><svg viewBox='0 0 100 {len(top) * H}' preserveAspectRatio='none' style='height:{len(top) * H}px' aria-hidden='true'>{lines}</svg>"
-            f"<ul aria-hidden='true'>{rt}</ul></div>"
+    return (f"<div class='slope'><div class='sb'><div><p class='sh'>실제로 많이 딴 순위</p><ol>{left}</ol></div>"
+            f"<svg viewBox='0 0 100 {len(top) * 2}' preserveAspectRatio='none' style='--n:{len(top)}' aria-hidden='true'>{lines}</svg>"
+            f"<div><p class='sh'>AI 답변 속 순위</p><ul aria-hidden='true'>{rt}</ul></div></div>"
             f"<p class='sl'><i class='on'></i>AI 언급 {AI_CUT}위 안<i class='off'></i>{AI_CUT}위 밖이거나 없음</p></div>")
 
 
@@ -279,11 +281,11 @@ def compare(data, age, r):
     if r["missed"]:
         out += (f"<section class='box'><h2>{'또래는' if age != ALL else '사람들은'} 많이 땄는데 AI는 덜 말한 자격증</h2>"
                 f"<p class='rule'>{who(age)} 취득 {PEER_TOP}위 안, AI 언급 {AI_CUT}위 밖</p>"
-                f"<ul class='picks'>{pick_list(r['missed'], age, total, r)}</ul></section>")
+                f"<ul class='picks'>{pick_list(r['missed'], age, total, r, 'real')}</ul></section>")
     if r["ai_only"]:
         out += (f"<section class='box'><h2>AI는 자주 말하는데 {'또래는' if age != ALL else '사람들은'} 덜 딴 자격증</h2>"
                 f"<p class='rule'>AI 언급 {AI_CUT}위 안, {who(age)} 취득 {PEER_TOP}위 밖</p>"
-                f"<ul class='picks'>{pick_list(r['ai_only'], age, total, r)}</ul></section>")
+                f"<ul class='picks'>{pick_list(r['ai_only'], age, total, r, 'ai')}</ul></section>")
     return f"<div class='duo'>{out}</div>" if out else ""
 
 
@@ -302,7 +304,7 @@ def panel(data, age, r, base, hidden):
     more = (f"<button class='more' data-n='{len(rows) - SHOW}'>나머지 {len(rows) - SHOW}개 더 보기</button>"
             if len(rows) > SHOW else "")
     wrap = lambda x, cls="": f"<div class='panel {cls}' data-age='{esc(age)}'{' hidden' if hidden else ''}>{x}</div>"
-    listing = (f"<section class='sec'><div class='sechead'><div><h2>{who(age)}{josa(who(age), '이', '가')} 많이 딴 자격증 {len(rows)}개</h2>"
+    listing = (f"<section class='sec listsec'><div class='sechead'><div><h2>{who(age)}{josa(who(age), '이', '가')} 많이 딴 자격증 {len(rows)}개</h2>"
                f"<p class='rule'>{data['stat_year']}년 통계를 모은 국가자격 {counted(data)}개 종목 안에서 매긴 순위</p></div>{toolbar()}</div>"
                f"<p class='key'><span><i class='real'></i>실제 취득 순위</span><span><i class='ai'></i>AI 언급 순위</span><span>왼쪽일수록 높은 순위</span></p>"
                f"<ol class='grid' data-show='{SHOW}'>{cards or '<li class=empty>이 나이대 취득 통계가 부족합니다.</li>'}</ol>"
@@ -405,7 +407,7 @@ def home(data):
     body = (f"<section class='hero'><div class='hl'><h1>AI가 주목한 자격증,<br>사람들은 실제로 무엇을 땄을까?</h1>"
             f"{tabs(data, results, default)}{say}</div><div class='hr'>{chart}</div>{when_note(data)}</section>"
             f"<div class='dday' id='dday' hidden></div>{duo}{sheet_table(data, results)}{situation(data)}{weekly(data)}"
-            f"{listing}{unlinked(data, results[default])}{asked(data)}{method(data)}")
+            f"<div id='list'>{listing}</div>{unlinked(data, results[default])}{asked(data)}{method(data)}")
     r = results[default]
     desc = (f"AI 답변에 자주 등장한 자격증과 실제 취득 순위를 10대부터 80대까지 나이대별로 비교합니다. "
             f"{who(default)} 취득 상위 {len(r['top'])}개 중 AI 언급이 겹친 건 {len(r['hits'])}개.")
@@ -413,40 +415,27 @@ def home(data):
 
 
 #내 상황·주간 변화·합격률 관련
-GROUPS = [  #전공·관심 계열 → 큐넷 직무분야 낱말
-    ("IT·소프트웨어", ["정보통신", "정보기술"]),
+GROUPS = [  #관심 분야 → 큐넷 직무분야(중분류) 이름 그대로
+    ("IT·소프트웨어", ["정보기술"]),
     ("전기·전자", ["전기", "전자"]),
-    ("기계·장비·운전", ["기계", "운전", "운송", "건설기계"]),
-    ("안전·에너지·환경", ["안전", "에너지", "환경"]),
-    ("건설·건축", ["건설", "건축", "토목"]),
-    ("식품·조리", ["식품", "음식", "조리"]),
-    ("미용·서비스", ["이용", "미용", "숙박", "여행", "스포츠"]),
-    ("상경·사회·상담", ["경영", "회계", "사무", "사회복지", "보건", "의료", "상담"]),
-]
-GUESS = [  #직무분야가 없을 때 이름으로 짐작
-    ("정보처리", "정보통신"), ("빅데이터", "정보통신"), ("정보보안", "정보통신"), ("네트워크", "정보통신"),
-    ("지게차", "건설기계"), ("굴착기", "건설기계"), ("전기", "전기·전자"), ("전자", "전기·전자"),
-    ("공조냉동", "기계"), ("기계", "기계"), ("산업안전", "안전관리"), ("건설안전", "안전관리"),
-    ("에너지", "환경·에너지"), ("제빵", "식품·가공"), ("제과", "식품·가공"), ("조리", "음식서비스"),
-    ("미용", "이용·숙박·여행·오락·스포츠"), ("사회조사", "경영·회계·사무"), ("직업상담", "사회복지·종교"),
-    ("임상심리", "보건·의료"), ("건축", "건설"), ("토목", "건설"),
+    ("기계·장비·운전", ["건설기계운전", "기계장비설비.설치", "기계제작", "금형.공작기계", "자동차", "조선", "철도", "항공", "운전.운송"]),
+    ("금속·용접", ["금속.재료", "단조.주조", "도장.도금", "용접", "판금.제관.새시", "비파괴검사"]),
+    ("안전·화학·환경", ["안전관리", "위험물", "화공", "에너지.기상", "환경", "채광"]),
+    ("건설·건축·조경", ["건축", "토목", "건설배관", "도시.교통", "조경"]),
+    ("식품·조리·제빵", ["식품", "제과.제빵", "조리"]),
+    ("미용·관광", ["이용.미용", "숙박.여행.오락.스포츠"]),
+    ("디자인·공예·의복", ["디자인", "목재.가구.공예", "인쇄.사진", "섬유", "의복"]),
+    ("농림·축산·어업", ["농업", "임업", "축산", "어업"]),
+    ("경영·사회·상담", ["경영", "생산관리", "사업관리", "영업.판매", "사회복지.종교", "보건.의료", "교육.자연.과학.사회과학"]),
 ]
 
 
 def field_of(c):
-    f = c.get("field") or ""
-    if not f:
-        f = next((v for k, v in GUESS if k in c["name"]), "")
-    return f
+    return (c.get("field") or "").replace(".", "·")
 
 
 def group_of(c):
-    f = field_of(c)
-    if not f:
-        return ""
-    if "건설기계" in f:
-        return "기계·장비·운전"
-    return next((g for g, keys in GROUPS if any(k in f for k in keys)), "")
+    return next((g for g, keys in GROUPS if (c.get("field") or "") in keys), "")
 
 
 def rate(c, age):
@@ -497,14 +486,22 @@ def weekly(data):
 
 
 def situation(data):
-    groups = "".join(f"<option value='{esc(g)}'>{esc(g)}</option>" for g, _ in GROUPS)
-    return (f"<section class='sec' id='situ'><h2>내 상황에 맞는 자격증 찾기</h2><div class='box situ'>"
-            f"<div class='qs'><label><span>관심 분야·전공</span><select data-k='group'><option value=''>상관없음</option>{groups}</select></label>"
+    today = date.today().isoformat()
+    groups = "".join(f"<option value='{esc(g)}'>{esc(g)}</option>" for g, _ in GROUPS
+                     if any(group_of(c) == g and c.get("total") for c in data["certs"]))
+    #접수할 회차가 하나도 없는 때에는 늘 '없음'만 나오므로 기간 칸을 숨김
+    soon = any(stage(x, today) in ("접수 예정", "접수 중") for c in data["certs"] for x in clean_rounds(c["schedule"]))
+    when = ("<label><span>언제 접수할까</span><select data-k='when'><option value=''>상관없음</option>"
+            "<option value='90'>3개월 안</option><option value='180'>6개월 안</option></select></label>" if soon else "")
+    tries = "".join(f"<button type='button' data-group='{g}' data-goal='{k}'>{t}</button>" for g, k, t in (
+        ("IT·소프트웨어", "spec", "IT 취업 준비"), ("전기·전자", "skill", "전기 기술 배우기"), ("식품·조리·제빵", "skill", "빵·요리 기술 배우기")))
+    return (f"<section class='sec' id='situ'><h2>내 상황에 맞는 자격증 찾기</h2>"
+            f"<p class='rule'>위에서 고른 <b class='agenow'></b> 취득자가 많은 순서로 세 개를 골라 줍니다.</p><div class='box situ'>"
+            f"<div class='qs{'' if soon else ' q2'}'><label><span>관심 분야</span><select data-k='group'><option value=''>상관없음</option>{groups}</select></label>"
             f"<label><span>목적</span><select data-k='goal'><option value=''>상관없음</option>"
-            f"<option value='spec'>취업 스펙 (기사·산업기사·2급)</option><option value='skill'>바로 쓰는 기술 (기능사)</option></select></label>"
-            f"<label><span>언제 시작할까</span><select data-k='when'><option value=''>상관없음</option>"
-            f"<option value='90'>3개월 안에 접수</option><option value='180'>6개월 안에 접수</option></select></label></div>"
-            f"<ol class='situlist'><li class='empty'>불러오는 중입니다.</li></ol></div></section>")
+            f"<option value='spec'>취업 준비 (기사·산업기사·2급)</option><option value='skill'>기술 배우기 (기능사)</option></select></label>{when}</div>"
+            f"<p class='tries'><span>예시로 보기</span>{tries}</p>"
+            f"<p class='situsum' hidden></p><ol class='situlist'></ol></div></section>")
 
 
 def og_image(data, c, ranks):
