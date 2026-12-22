@@ -176,7 +176,7 @@
       a.href = URL.createObjectURL(new Blob([ics(s)], { type: 'text/calendar' }));
       a.download = s.name + '.ics';
       a.click();
-      toast('캘린더 파일을 받았습니다. 열면 일정에 추가됩니다.');
+      toast('캘린더 파일을 받았습니다. 파일을 열면 일정에 추가됩니다.');
     });
   });
 
@@ -198,7 +198,7 @@
   var certs = null;
   function loadCerts(done) {
     if (certs) return done(certs);
-    fetch(root + 'certs.json').then(function (r) { if (!r.ok) throw r; return r.json(); })
+    fetch(root + 'certs.json?v=' + (document.body.dataset.ver || '')).then(function (r) { if (!r.ok) throw r; return r.json(); })
       .then(function (j) { certs = j; done(j); })
       .catch(function () { done(null); });
   }
@@ -254,7 +254,7 @@
     var pick = {}, age = curAge();
     box.querySelectorAll('select').forEach(function (x) { pick[x.dataset.k] = x.value; });
     put(SITKEY, JSON.stringify(pick));
-    box.querySelector('.agenow').textContent = age === '전체' ? '전 연령' : age;
+    box.querySelector('.agenow').textContent = age === '전체' ? '사람들이' : age + '가';
     box.querySelectorAll('.tries button').forEach(function (b) {
       b.setAttribute('aria-pressed', b.dataset.group === pick.group && b.dataset.goal === pick.goal);
     });
@@ -279,11 +279,11 @@
       sum.textContent = '조건에 맞는 자격증 ' + rows.length + '개' + (rows.length > 3 ? ' 가운데 취득자가 많은 3개' : '');
       rows.slice(0, 3).forEach(function (r, i) {
         var li = el('li'), a = el('a'); a.href = 'cert/' + r.code + '.html';
-        var peer = age === '전체' ? '사람들이' : '또래가', reason;
-        if (!r.c.ai) reason = peer + ' 땄지만 AI 답변에는 나오지 않습니다.';
-        else if (r.c.ai - r.a.rank >= 10) reason = peer + ' 딴 만큼 AI가 자주 말하지는 않습니다.';
-        else if (r.a.rank - r.c.ai >= 10) reason = 'AI가 말하는 것보다 ' + peer + ' 적게 땄습니다.';
-        else reason = 'AI 언급 순위와 실제 취득 순위가 비슷합니다.';
+        var reason;
+        if (!r.c.ai) reason = 'AI 답변에는 나오지 않는 자격증입니다.';
+        else if (r.c.ai - r.a.rank >= 10) reason = '취득 순위에 비해 AI 언급은 적은 편입니다.';
+        else if (r.a.rank - r.c.ai >= 10) reason = '취득 순위에 비해 AI 언급이 많은 편입니다.';
+        else reason = '취득 순위와 AI 언급 순위가 비슷합니다.';
         a.append(el('span', 'sno num', String(i + 1)), el('b', 'sname', r.c.name), el('span', 'scnt num', r.a.n.toLocaleString() + '명 취득'));
         var dl = el('dl');
         [['실제 취득', r.a.rank + '위'], ['AI 언급', r.c.ai ? r.c.ai + '위' : '없음']].forEach(function (x) {
