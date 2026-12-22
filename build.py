@@ -143,7 +143,7 @@ def page(title, desc, path, body, data, now, noindex=False, og=None):
     robots = "<meta name='robots' content='noindex'>" if noindex else ""
     notices = ""
     if data.get("error"):
-        notices += f"<p class='notice'>이번 주 갱신에 실패해 지난 데이터를 보여줍니다. ({esc(data['error'][:10])})</p>"
+        pass                                      #갱신 실패는 화면에 띄우지 않음 (지난 데이터 그대로 보여 줌, 기록은 runs 표에)
     url = f"{SITE_URL}/{path}"
     root = "../" * path.count("/")
     nav = [("index.html", "grid", "처음 화면"), ("index.html#situ", "find", "나에게 맞는 자격증 찾기"),
@@ -169,11 +169,9 @@ def page(title, desc, path, body, data, now, noindex=False, og=None):
 <header class="top"><a class="title" href="{root}index.html">{TITLE}</a>
 <span class="stamp">측정 주 <b>{esc(data['week'][5:].replace('-', '.'))}</b> · 취득 통계 <b>{esc(data['stat_year'])}년</b></span>
 <a class="savedlink" href="{root}saved.html">{svg('mark')}보관함<span id="savedCount"></span></a></header>
-{notices}<p class="notice" id="stale" hidden>2주 넘게 새 데이터를 받지 못했습니다. 최신 순위와 다를 수 있습니다.</p>
+{notices}
 <main>{body}</main>
-<footer>
-<p>{AI_NOTE} 출처 <a href="{GENRANK_PAGE}">GenRank.com</a>, 측정 주 {esc(data['week'])}.</p>
-<p>취득 통계: 한국산업인력공단 <a href="{QNET_PAGE}">큐넷</a> 공공데이터, {esc(data['stat_year'])}년. AI가 자주 언급한 순서일 뿐, 자격증의 가치나 합격 가능성을 뜻하지 않습니다.</p></footer>
+<footer><p>출처 <a href="{GENRANK_PAGE}">GenRank.com</a> AI 언급 순위(측정 주 {esc(data['week'])}) · 한국산업인력공단 국가자격취득자 현황({esc(data['stat_year'])}년)</p></footer>
 </div></div>
 <a class="fab" href="{root}saved.html" aria-label="보관함 열기">{svg('mark')}<span id="fabCount"></span></a>
 <script src="{root}app.js"></script></body></html>"""
@@ -268,13 +266,13 @@ def compare(data, age, r):
         c = r["missed"][0]
         lede = (f"{who(age)} 취득 상위권인데 AI 답변에 잘 안 나오는 대표 자격증은 "
                 f"<a href='cert/{esc(c['code'])}.html'>{esc(c['name'])}</a>(<b class='num'>{recv(c, age):,}</b>명)입니다.")
-    peer = (f"<section class='box pick'><p class='kicker'>{who(age)}가 주목하면 좋은 자격증</p>"
-            f"<h2>또래는 많이 땄지만 AI 언급은 적은 자격증</h2>"
+    peer = (f"<section class='box pick'><p class='kicker'>{who(age) + josa(who(age), '이', '가') if age != ALL else '모두가'} 주목하면 좋은 자격증</p>"
+            f"<h2>{'또래는' if age != ALL else '사람들은'} 많이 땄지만 AI 언급은 적은 자격증</h2>"
             f"<p class='rule'>{who(age)} 취득 {PEER_TOP}위 안인데 AI 언급 순위는 {AI_CUT}위 밖이거나 없습니다. AI 답변만 보면 놓치기 쉬운 선택지입니다.</p>"
             f"<ul class='picks'>{pick_list(r['missed'], age, total, r)}</ul></section>") if r["missed"] else ""
     ai = (f"<section class='box pick'><p class='kicker'>AI 답변에서만 커 보이는 자격증</p>"
           f"<h2>AI 언급은 많지만 취득 순위는 낮은 시험</h2>"
-          f"<p class='rule'>AI 언급 {AI_CUT}위 안인데 {who(age)} 취득은 {PEER_TOP}위 밖입니다. AI에게 한 질문이 직장인·중장년 대상이라 생긴 차이일 수 있습니다.</p>"
+          f"<p class='rule'>AI 언급 {AI_CUT}위 안인데 {who(age)} 취득은 {PEER_TOP}위 밖입니다.</p>"
           f"<ul class='picks'>{pick_list(r['ai_only'], age, total, r)}</ul></section>") if r["ai_only"] else ""
     return (f"<section class='summary'><div class='sl'><p class='kicker'>{year}년 {who(age)} 기준 · AI와 실제 취득 비교</p>"
             f"<h2>{who(age)} 취득 상위 {n}개 중 <em>{hit}개</em>는 AI 답변에도 자주 등장했습니다</h2>"
@@ -315,7 +313,6 @@ def panel(data, age, r, base, hidden):
             f"<p class='src'>실제 취득: 한국산업인력공단 {data['stat_year']}년 · AI 언급: GenRank.com 측정 주 {esc(data['week'])}</p></div>{toolbar()}</div>"
             f"<ol class='grid' data-show='{SHOW}'>{cards or '<li class=empty>이 나이대 취득 통계가 부족합니다.</li>'}</ol>"
             f"<p class='empty nohit' hidden>검색한 자격증이 이 나이대 목록에 없습니다.</p>{more}"
-            + (f"<p class='rule thin'>{who(age)} 취득이 {MIN_N}명 미만이라 순위에서 뺀 시험: {thin}</p>" if thin else "")
             + f"</section>{none}</div>")
 
 
@@ -495,14 +492,13 @@ def weekly(data):
 def situation(data):
     groups = "".join(f"<option value='{esc(g)}'>{esc(g)}</option>" for g, _ in GROUPS)
     return (f"<section class='box situ' id='situ'><div class='sechead'><div><p class='kicker'>내 상황으로 좁혀 보기</p>"
-            f"<h2>나에게 맞는 자격증 찾기</h2></div><p class='src'>고른 내용은 이 브라우저에만 저장됩니다</p></div>"
+            f"<h2>나에게 맞는 자격증 찾기</h2></div></div>"
             f"<div class='qs'><label><span>관심 분야·전공</span><select data-k='group'><option value=''>상관없음</option>{groups}</select></label>"
             f"<label><span>목적</span><select data-k='goal'><option value=''>상관없음</option>"
             f"<option value='spec'>취업 스펙 (기사·산업기사·2급)</option><option value='skill'>바로 쓰는 기술 (기능사)</option></select></label>"
             f"<label><span>언제 시작할까</span><select data-k='when'><option value=''>상관없음</option>"
             f"<option value='90'>3개월 안에 접수</option><option value='180'>6개월 안에 접수</option></select></label></div>"
-            f"<ol class='situlist'><li class='empty'>불러오는 중입니다.</li></ol>"
-            f"<p class='rule'>고른 나이대의 실제 취득 순위 순서로 보여 주고, AI 언급 순위와 다음 접수일을 함께 붙였습니다. 분야는 큐넷 직무분야 기준입니다.</p></section>")
+            f"<ol class='situlist'><li class='empty'>불러오는 중입니다.</li></ol></section>")
 
 
 def og_image(data, c, ranks):

@@ -37,7 +37,7 @@ GenRank.com이 여러 AI에게 물어 모은 자격증 언급 순위와, 한국�
 
 ## 구조
 ```
-collect.py   API를 불러 Supabase와 data/data.json에 저장 (실패하면 지난 데이터를 지키고 화면에 알림)
+collect.py   API를 불러 Supabase와 data/data.json에 저장 (실패하면 지난 데이터를 지킴)
 db.py        Supabase(PostgREST) 읽기·쓰기
 build.py     data/data.json으로 site/ 아래 정적 페이지 생성
 static/      화면 CSS, JS, 기본 공유 이미지
@@ -96,8 +96,7 @@ GitHub Pages로 배포합니다: https://gomnang32-debug.github.io/GenRank_proje
 | 상황 | 화면 |
 |---|---|
 | 데이터를 한 번도 받지 못함 | build.py가 '데이터를 준비하고 있습니다' 안내 한 장만 만듦 |
-| 이번 주 갱신 실패 | 지난 데이터를 그대로 보여 주고 맨 위에 "이번 주 갱신에 실패해 지난 데이터를 보여줍니다" |
-| 2주 넘게 새 데이터 없음 | "2주 넘게 새 데이터를 받지 못했습니다" 안내 |
+| 이번 주 갱신 실패 | 지난 데이터를 그대로 보여 주고, 실패 기록은 Supabase `runs` 표와 Actions 로그에 남김 |
 | 시험일정을 못 받음 | 해당 자격증에 큐넷 링크 안내 |
 | 나이대 자료 부족 | 그 나이대 탭을 흐리게 하고 '자료 부족' 표시 |
 | 보관함·비교 데이터를 못 읽음 | "자격증 정보를 불러오지 못했습니다" 안내 |

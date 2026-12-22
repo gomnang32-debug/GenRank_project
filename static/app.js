@@ -191,7 +191,7 @@
 
   //오래된 데이터 알림
   var built = document.body.dataset.built;
-  if (built && daysUntil(built) < -14) document.getElementById('stale').hidden = false;
+
 
   //보관 목록과 D-day (자격증 정보는 certs.json에서 읽음)
   var certs = null;
