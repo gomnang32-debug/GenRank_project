@@ -1,0 +1,359 @@
+(function () {
+  //위치 관련
+  var root = location.pathname.indexOf('/cert/') >= 0 ? '../' : '';
+  var KEY = 'cert-radar-saved', AGEKEY = 'cert-radar-age', VIEWKEY = 'cert-radar-view', THEMEKEY = 'cert-radar-theme';
+
+  //저장 관련 (브라우저 저장소가 막혀 있어도 화면은 동작)
+  function get(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
+  function put(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  function getSaved() { try { return JSON.parse(get(KEY, '[]')); } catch (e) { return []; } }
+
+  function toast(text) {
+    var t = document.createElement('div');
+    t.className = 'toast'; t.textContent = text;
+    document.body.appendChild(t);
+    setTimeout(function () { t.remove(); }, 2200);
+  }
+  function daysUntil(day) {
+    var now = new Date(); now.setHours(0, 0, 0, 0);
+    return Math.round((new Date(day + 'T00:00:00') - now) / 86400000);
+  }
+  function nextRound(c) {
+    var list = (c.schedule || []).filter(function (s) {
+      return s.recv_end ? daysUntil(s.recv_end) >= 0 : s.recv_start && daysUntil(s.recv_start) >= 0;
+    });
+    return list.sort(function (a, b) { return (a.recv_start || '').localeCompare(b.recv_start || ''); })[0];
+  }
+  function label(s) { var d = daysUntil(s.recv_start); return d > 0 ? 'D-' + d : '접수 중'; }
+
+  //어두운 화면
+  document.querySelectorAll('.theme').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var dark = document.documentElement.dataset.theme !== 'dark';
+      if (dark) document.documentElement.dataset.theme = 'dark'; else delete document.documentElement.dataset.theme;
+      put(THEMEKEY, dark ? 'dark' : 'light');
+    });
+  });
+
+  //보관 버튼
+  function paint() {
+    var saved = getSaved();
+    document.querySelectorAll('.save').forEach(function (b) {
+      var on = saved.indexOf(b.dataset.code) >= 0;
+      b.setAttribute('aria-pressed', on);
+      if (b.classList.contains('btn')) b.textContent = on ? '보관함에 있음' : '보관함에 넣기';
+    });
+    ['savedCount', 'fabCount'].forEach(function (id) { var n = document.getElementById(id); if (n) n.textContent = saved.length || ''; });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.save');
+    if (!b) return;
+    e.preventDefault();
+    var saved = getSaved(), i = saved.indexOf(b.dataset.code);
+    if (i >= 0) saved.splice(i, 1); else saved.push(b.dataset.code);
+    if (!put(KEY, JSON.stringify(saved))) { toast('이 브라우저에서는 보관할 수 없습니다.'); return; }
+    paint();
+    if (!document.getElementById('savedList')) toast(i >= 0 ? '보관함에서 뺐습니다.' : '보관함에 담았습니다. 왼쪽 책갈피 메뉴에서 볼 수 있어요.');
+    if (document.getElementById('savedList')) showSaved();
+  });
+
+  //나이대 탭 (주소 ?age= → 지난 선택 → 기본값 순)
+  var radios = document.querySelectorAll('.tabs input[name=age]');
+  function current() { return document.querySelector('.panel:not([hidden])'); }
+  function choose(age, push) {
+    var r = document.querySelector('.tabs input[value="' + age + '"]');
+    if (!r || r.disabled) return false;
+    r.checked = true;
+    document.querySelectorAll('.panel').forEach(function (p) { p.hidden = p.dataset.age !== age; });
+    document.querySelectorAll('.omr a').forEach(function (a) { a.classList.toggle('cur', a.dataset.age === age); });
+    put(AGEKEY, age);
+    if (push !== false && history.replaceState) {
+      var u = new URL(location.href); u.searchParams.set('age', age); history.replaceState(null, '', u);
+    }
+    apply();
+    return true;
+  }
+
+  //검색·정렬·더 보기 (보이는 나이대 칸에만 적용)
+  var open = false;
+  function apply() {
+    var list = document.querySelector('.panel:not([hidden]) .grid'); if (!list) return;
+    var p = list.closest('.panel');
+    var q = p.querySelector('.q'), sortSel = p.querySelector('.sort');
+    var key = sortSel ? sortSel.value : 'peer', words = q ? q.value.trim().toLowerCase() : '';
+    var items = Array.prototype.slice.call(list.querySelectorAll('.card'));
+    items.sort(function (a, b) {
+      if (key === 'gap') return (+b.dataset.gap - +a.dataset.gap) || (+a.dataset.peer - +b.dataset.peer);
+      if (key === 'ai') return (+a.dataset.ai - +b.dataset.ai) || (+a.dataset.peer - +b.dataset.peer);
+      if (key === 'name') return a.dataset.name.localeCompare(b.dataset.name, 'ko');
+      return +a.dataset.peer - +b.dataset.peer;
+    });
+    var n = +list.dataset.show, shown = 0, hit = 0;
+    items.forEach(function (li) {
+      list.appendChild(li);
+      var match = !words || li.dataset.name.toLowerCase().indexOf(words) >= 0;
+      if (match) hit++;
+      var show = match && (open || words || shown < n);
+      if (show) shown++;
+      li.classList.toggle('hide', !show);
+    });
+    var none = p.querySelector('.nohit'); if (none) none.hidden = hit > 0 || !items.length;
+    var more = p.querySelector('.more');
+    if (more) {
+      more.hidden = !!words;
+      more.textContent = open ? '접기' : '나머지 ' + more.dataset.n + '개 더 보기';
+    }
+  }
+  document.querySelectorAll('.q').forEach(function (x) { x.addEventListener('input', apply); });
+  document.querySelectorAll('.sort').forEach(function (x) { x.addEventListener('change', apply); });
+  document.querySelectorAll('.more').forEach(function (b) {
+    b.addEventListener('click', function () { open = !open; apply(); });
+  });
+
+  //카드·목록 보기
+  function view(v) {
+    document.querySelectorAll('.grid').forEach(function (g) { g.classList.toggle('list', v === 'list'); });
+    document.querySelectorAll('.views button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.view === v); });
+    put(VIEWKEY, v);
+  }
+  document.querySelectorAll('.views button').forEach(function (b) { b.addEventListener('click', function () { view(b.dataset.view); }); });
+  view(get(VIEWKEY, 'cards'));
+
+  if (radios.length) {
+    radios.forEach(function (r) { r.addEventListener('change', function () { choose(r.value); }); });
+    var want = new URLSearchParams(location.search).get('age'), last = get(AGEKEY, null);
+    if (!(want && choose(want, false)) && !(last && choose(last, false))) {
+      var on = document.querySelector('.tabs input:checked'); if (on) choose(on.value, false);
+    }
+    function toSheet() {
+      if (location.hash !== '#sheet') return;
+      var p = current(), sh = p && p.querySelector('.sheet');
+      if (sh) sh.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    window.addEventListener('hashchange', toSheet); setTimeout(toSheet, 50);
+    document.querySelectorAll('.omr a').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        if (choose(a.dataset.age)) window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+  }
+
+  //수험표 D-day
+  document.querySelectorAll('.ticket .dd').forEach(function (b) {
+    var s = b.dataset.start, e = b.dataset.end;
+    if (!s) return;
+    var d = daysUntil(s);
+    b.textContent = d > 0 ? '접수 D-' + d : (e && daysUntil(e) >= 0 ? '지금 접수 중' : '접수 마감');
+  });
+
+  //캘린더 파일
+  function ics(s) {
+    function d(v) { return v.replace(/-/g, ''); }
+    function next(v) {  //한국 시간 기준 다음 날 (toISOString은 UTC라 하루 밀림)
+      var x = new Date(v + 'T00:00:00'); x.setDate(x.getDate() + 1);
+      return x.getFullYear() + ('0' + (x.getMonth() + 1)).slice(-2) + ('0' + x.getDate()).slice(-2);
+    }
+    var ev = [];
+    if (s.recv_start) ev.push([s.name + ' 원서접수', s.recv_start, s.recv_end || s.recv_start]);
+    if (s.exam_start) ev.push([s.name + ' 시험', s.exam_start, s.exam_end || s.exam_start]);
+    var body = ev.map(function (x, i) {
+      return ['BEGIN:VEVENT', 'UID:' + d(x[1]) + i + '-' + encodeURIComponent(s.name) + '@cert-radar',
+        'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z',
+        'DTSTART;VALUE=DATE:' + d(x[1]), 'DTEND;VALUE=DATE:' + next(x[2]),
+        'SUMMARY:' + x[0], 'DESCRIPTION:' + s.round + ' (큐넷 www.q-net.or.kr)',
+        'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + x[0] + ' 3일 전', 'TRIGGER:-P3D', 'END:VALARM',
+        'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + x[0] + ' 당일', 'TRIGGER:PT9H', 'END:VALARM',
+        'END:VEVENT'].join('\r\n');
+    }).join('\r\n');
+    return 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//cert-radar//KO\r\n' + body + '\r\nEND:VCALENDAR\r\n';
+  }
+  document.querySelectorAll('.ics').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var s = JSON.parse(b.dataset.s);
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([ics(s)], { type: 'text/calendar' }));
+      a.download = s.name + '.ics';
+      a.click();
+      toast('캘린더 파일을 받았습니다. 열면 일정에 추가됩니다.');
+    });
+  });
+
+  //링크 공유
+  document.querySelectorAll('.share').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (navigator.share) { navigator.share({ title: document.title, url: location.href }).catch(function () {}); return; }
+      (navigator.clipboard ? navigator.clipboard.writeText(location.href) : Promise.reject())
+        .then(function () { toast('링크를 복사했습니다.'); }, function () { toast('주소창의 링크를 복사해 주세요.'); });
+    });
+  });
+
+
+  //오래된 데이터 알림
+  var built = document.body.dataset.built;
+  if (built && daysUntil(built) < -14) document.getElementById('stale').hidden = false;
+
+  //보관 목록과 D-day (자격증 정보는 certs.json에서 읽음)
+  var certs = null;
+  function loadCerts(done) {
+    if (certs) return done(certs);
+    fetch(root + 'certs.json').then(function (r) { if (!r.ok) throw r; return r.json(); })
+      .then(function (j) { certs = j; done(j); })
+      .catch(function () { done(null); });
+  }
+
+  function showDday() {
+    var box = document.getElementById('dday'), saved = getSaved();
+    if (!box || !saved.length) return;
+    loadCerts(function (all) {
+      if (!all) return;
+      var soon = saved.map(function (code) { var c = all[code]; return c && { code: code, c: c, s: nextRound(c) }; })
+        .filter(function (x) { return x && x.s; })
+        .sort(function (a, b) { return a.s.recv_start.localeCompare(b.s.recv_start); })[0];
+      if (!soon) return;
+      box.innerHTML = '';
+      var b = document.createElement('b'); b.textContent = label(soon.s);
+      var a = document.createElement('a'); a.href = 'cert/' + soon.code + '.html';
+      a.textContent = soon.c.name + ' 원서접수 ' + soon.s.recv_start;
+      box.append(b, a); box.hidden = false;
+    });
+  }
+
+  function el(tag, cls, text) { var x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; }
+  function showSaved() {
+    var list = document.getElementById('savedList'), saved = getSaved();
+    if (!saved.length) { list.innerHTML = '<li class="empty">보관한 자격증이 없습니다. 카드 오른쪽 위 책갈피를 눌러 보관하세요.</li>'; return; }
+    list.innerHTML = '<li class="empty">불러오는 중입니다.</li>';
+    loadCerts(function (all) {
+      if (!all) { list.innerHTML = '<li class="empty">자격증 정보를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.</li>'; return; }
+      list.innerHTML = '';
+      saved.forEach(function (code) {
+        var c = all[code];
+        if (!c) return;
+        var s = nextRound(c), li = el('li', 'card' + (list.children.length ? '' : ' dark'));
+        var top = el('div', 'ctop'), ico = el('span', 'ico t1', c.name.charAt(0));
+        if (/기사$/.test(c.name) && !/기능사$/.test(c.name)) ico.className = 'ico t2';
+        else if (!/기능사$/.test(c.name)) ico.className = 'ico t3';
+        var rk = el('span', 'rk num', s ? label(s) : '일정 없음');
+        var btn = el('button', 'save'); btn.dataset.code = code; btn.setAttribute('aria-label', c.name + ' 보관');
+        top.append(ico, rk, btn);
+        var a = el('a', 'cname', c.name); a.href = 'cert/' + code + '.html';
+        var facts = el('ul', 'facts');
+        facts.append(el('li', null, s ? '원서접수 ' + s.recv_start + ' ~ ' + (s.recv_end || '') : '다가오는 접수 일정 없음'));
+        if (s && s.exam_start) facts.append(el('li', null, '시험 ' + s.exam_start));
+        if (c.recv) facts.append(el('li', null, '20대 접수 ' + c.recv.toLocaleString() + '명'));
+        var foot = el('div', 'cfoot'), pill = el('span', 'pill ' + (c.ai && c.ai <= 50 ? 'hit' : 'miss'), c.ai ? 'AI 언급 ' + c.ai + '위' : 'AI 언급 없음');
+        foot.append(pill);
+        li.append(top, a, facts, foot); list.append(li);
+      });
+      if (!list.children.length) list.innerHTML = '<li class="empty">보관한 자격증 정보가 이번 주 목록에 없습니다.</li>';
+      paint();
+    });
+  }
+
+  //내 상황으로 좁혀 보기
+  var SITKEY = 'cert-radar-situ';
+  function curAge() { var r = document.querySelector('.tabs input:checked'); return r ? r.value : '20대'; }
+  function aiText(c) { return c.ai ? 'AI 언급 ' + c.ai + '위' : 'AI 언급 없음'; }
+  function situ() {
+    var box = document.getElementById('situ'); if (!box) return;
+    var sel = box.querySelectorAll('select'), pick = {};
+    sel.forEach(function (x) { pick[x.dataset.k] = x.value; });
+    put(SITKEY, JSON.stringify(pick));
+    var list = box.querySelector('.situlist');
+    loadCerts(function (all) {
+      if (!all) { list.innerHTML = '<li class="empty">자격증 정보를 불러오지 못했습니다.</li>'; return; }
+      var age = curAge(), rows = [];
+      Object.keys(all).forEach(function (code) {
+        var c = all[code], a = (c.ages || {})[age] || {};
+        if (!a.rank) return;
+        if (pick.group && c.group !== pick.group) return;
+        if (pick.goal === 'spec' && !/기사$|2급$|1급$/.test(c.name) || pick.goal === 'spec' && /기능사$/.test(c.name)) return;
+        if (pick.goal === 'skill' && !/기능사$/.test(c.name)) return;
+        var s = nextRound(c);
+        if (pick.when && (!s || daysUntil(s.recv_start) > +pick.when)) return;
+        rows.push({ code: code, c: c, a: a, s: s });
+      });
+      rows.sort(function (x, y) { return x.a.rank - y.a.rank; });
+      list.innerHTML = '';
+      if (!rows.length) { list.innerHTML = '<li class="empty">조건에 맞는 자격증이 없습니다. 조건을 하나 풀어 보세요.</li>'; return; }
+      rows.slice(0, 5).forEach(function (r, i) {
+        var li = el('li'), a = el('a'); a.href = 'cert/' + r.code + '.html';
+        var no = el('span', 'sno num', String(i + 1));
+        var main = el('span', 'pn'); main.append(el('b', null, r.c.name));
+        var why = [age + ' 취득 ' + r.a.rank + '위', aiText(r.c)];
+        if (r.a.rate != null) why.push('합격률 ' + r.a.rate + '%');
+        main.append(el('small', null, why.join(' · ')));
+        var when = el('span', 'swhen', r.s ? (daysUntil(r.s.recv_start) > 0 ? '접수 D-' + daysUntil(r.s.recv_start) : '접수 중') : '일정 미정');
+        var badge = (!r.c.ai || r.c.ai > 50) ? el('span', 'tag flag2', 'AI 답변엔 잘 안 나옴') : null;
+        a.append(no, main);
+        if (badge) a.append(badge);
+        a.append(when); li.append(a); list.append(li);
+      });
+    });
+  }
+  (function () {
+    var box = document.getElementById('situ'); if (!box) return;
+    var saved = {}; try { saved = JSON.parse(get(SITKEY, '{}')); } catch (e) {}
+    box.querySelectorAll('select').forEach(function (x) {
+      if (saved[x.dataset.k] != null) x.value = saved[x.dataset.k];
+      x.addEventListener('change', situ);
+    });
+    radios.forEach(function (r) { r.addEventListener('change', situ); });
+    situ();
+  })();
+
+  //두 자격증 비교
+  (function () {
+    var box = document.getElementById('cmp'); if (!box) return;
+    var A = document.getElementById('ca'), B = document.getElementById('cb'), G = document.getElementById('cage');
+    var p = new URLSearchParams(location.search);
+    if (p.get('a')) A.value = p.get('a');
+    if (p.get('b')) B.value = p.get('b');
+    if (p.get('age')) G.value = p.get('age');
+    function col(code, all, age, other) {
+      var c = all[code], a = c.ages[age] || {}, o = other ? (all[other].ages[age] || {}) : {};
+      var s = nextRound(c), d = el('section', 'box ccol');
+      var h = el('a', 'cname', c.name); h.href = 'cert/' + code + '.html';
+      d.append(el('p', 'kicker', c.field || c.grade), h);
+      var big = el('p', 'bignum num', (a.n || 0).toLocaleString()); big.append(el('small', null, '명'));
+      if (other && a.n > (o.n || 0)) big.classList.add('win');
+      d.append(big, el('p', 'bigcap', age + ' 취득자 수'));
+      var dl = el('dl', 'stats');
+      [['AI 언급 순위', c.ai ? c.ai + '위' : '언급 없음'], [age + ' 취득 순위', a.rank ? a.rank + '위' : '-'],
+       ['전체 취득자', ((c.ages['전체'] || {}).n || 0).toLocaleString() + '명']].forEach(function (x) {
+        var w = el('div'); w.append(el('dt', null, x[0]), el('dd', 'num', x[1])); dl.append(w);
+      });
+      d.append(dl);
+      var bars = el('ol', 'cbars'), top = 1;
+      Object.keys(c.ages).forEach(function (k) { if (k !== '전체') top = Math.max(top, c.ages[k].n || 0); });
+      Object.keys(c.ages).forEach(function (k) {
+        if (k === '전체') return;
+        var v = c.ages[k].n || 0, li = el('li', k === age ? 'cur' : '');
+        var bar = el('span', 'bar'), fill = el('i'); fill.style.width = Math.max(1, Math.round(v / top * 100)) + '%'; bar.append(fill);
+        li.append(el('span', 'lab num', k), bar, el('span', 'val num', v < 10 ? '자료 부족' : v.toLocaleString()));
+        bars.append(li);
+      });
+      d.append(el('h3', null, '나이대별 취득'), bars);
+      d.append(el('p', 'rule', s ? '다음 원서접수 ' + s.recv_start + ' (' + label(s) + ')' : '다가오는 접수 일정 없음'));
+      return d;
+    }
+    function draw() {
+      var u = new URL(location.href);
+      ['a', 'b', 'age'].forEach(function (k, i) { var v = [A, B, G][i].value; if (v) u.searchParams.set(k, v); else u.searchParams.delete(k); });
+      history.replaceState(null, '', u);
+      if (!A.value || !B.value) { box.innerHTML = '<p class="empty">비교할 자격증 두 개를 골라 주세요.</p>'; return; }
+      loadCerts(function (all) {
+        if (!all) { box.innerHTML = '<p class="empty">자격증 정보를 불러오지 못했습니다.</p>'; return; }
+        box.innerHTML = '';
+        box.append(col(A.value, all, G.value, B.value), col(B.value, all, G.value, A.value));
+      });
+    }
+    [A, B, G].forEach(function (x) { x.addEventListener('change', draw); });
+    draw();
+  })();
+
+  paint();
+  showDday();
+  if (document.getElementById('savedList')) showSaved();
+})();

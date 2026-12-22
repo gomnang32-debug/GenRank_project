@@ -1,0 +1,73 @@
+name: 데이터 갱신과 배포
+
+on:
+  schedule:
+    - cron: "37 16 * * 0"                         #매주 월요일 01:37 (한국 시간), 젠랭크 일요일 측정 뒤
+  workflow_dispatch:                              #Actions 탭에서 직접 실행 가능
+  push:
+    branches: [main]                              #코드를 고치면 데이터는 그대로 두고 다시 배포
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 공유 그림 준비 (Pillow, 한글 글꼴)
+        run: |
+          pip install pillow
+          sudo apt-get install -y fonts-noto-cjk
+      - name: 받은 통계 불러오기 (호출 한도 절약)
+        uses: actions/cache@v4
+        with:
+          path: |
+            acqu_cache.json
+            qnet_cache.json
+          key: api-cache-${{ github.run_id }}
+          restore-keys: api-cache-
+      - name: 데이터 받기
+        if: github.event_name != 'push'
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: python collect.py
+      - name: 페이지 만들기
+        if: always()                              #수집이 실패해도 지난 데이터나 안내 화면으로 빌드
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: python build.py
+      - name: 새 데이터 저장
+        if: github.event_name != 'push'
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A data
+          git diff --cached --quiet || git commit -m "주간 데이터 갱신"
+          git push
+      - uses: actions/upload-pages-artifact@v3
+        if: always()
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

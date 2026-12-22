@@ -1,0 +1,9 @@
+#키와 개인 캐시는 저장소에 올리지 않음
+.env
+*.key
+qnet_cache.json
+__pycache__/
+
+acqu_cache.json
+site/
+data_x/
