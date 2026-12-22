@@ -2,6 +2,7 @@ import hashlib
 import html
 import json
 import math
+import re
 import os
 import shutil
 import urllib.parse
@@ -9,7 +10,6 @@ from datetime import date
 
 #설정 관련
 SITE_URL = (os.environ.get("SITE_URL") or "https://gomnang32-debug.github.io/GenRank_project").rstrip("/")  #배포 주소
-AI_CUT = 50                                       #이 순위 안이면 'AI 언급 많음'
 PEER_TOP = 10                                     #나이대 취득 상위 몇 개를 채점할지
 MIN_N = 10                                        #이보다 적으면 '자료 부족' (판단에서 뺌)
 SMALL_N = 30                                      #이보다 적으면 '표본 적음' 표시
@@ -46,6 +46,11 @@ def load_data():
     for name in ("style.css", "app.js"):
         with open(f"static/{name}", "rb") as f:
             mark.update(f.read())
+    if os.path.exists("data/genrank.json"):
+        with open("data/genrank.json", encoding="utf-8") as f:
+            text = f.read()
+        mark.update(text.encode())
+        link_answers(data, json.loads(text))
     data["ver"] = mark.hexdigest()[:8]
     return data
 
@@ -69,6 +74,70 @@ def josa(word, a, b):
     if "가" <= ch <= "힣":
         return a if (ord(ch) - 0xAC00) % 28 else b
     return b
+
+
+#AI 답변 관련 (GenRank.com 질문별·AI별 집계)
+WORK, MID = "learning-best-general", "learning-best-general-2"
+QNAME = {WORK: "직장인 질문", MID: "중장년 질문", "both": "두 질문"}
+AIS = [("chatgpt", "ChatGPT", "openai/"), ("claude", "Claude", "anthropic/"), ("gemini", "Gemini", "google/"),
+       ("google", "구글 AI 개요", "serpapi/google-ai-overview"), ("naver", "네이버 AI 브리핑", "serpapi/naver-ai-overview"),
+       ("navertab", "네이버 AI 탭", "serpapi/naver-ai-mode")]
+
+
+def tidy(name):
+    return re.sub(r"\s+", "", name)
+
+
+def question_of(age):
+    #10~30대는 직장인 질문, 40대부터는 중장년 질문, 전체는 둘 다
+    return "both" if age == ALL else MID if int(age[:2]) >= 40 else WORK
+
+
+def link_answers(data, g):
+    #질문과 AI마다 자격증을 줄 세움. 점수는 GenRank.com이 공개한 식: 가중치 × 나온 비율 × 1/(1+log10(평균 순서))
+    qs = {q["slug"]: q for q in g["questions"] if q["slug"] in (WORK, MID)}
+    by, slugs, names = {}, {}, {}
+    for slug, q in qs.items():
+        weight = {m["id"]: m.get("weight") or 0 for m in q["models"]}
+        for c in q["cells"]:
+            who_ai = next((k for k, _, pre in AIS if c["ai"].startswith(pre)), None)
+            info = q["names"].get(c["id"])
+            if not who_ai or not info or not c["mentions"]:
+                continue
+            n = tidy(info["name"])
+            names[n], slugs[n] = info["name"], info.get("slug")
+            point = c["mentions"] / (q["trials"].get(c["ai"]) or 1) / (1 + math.log10(max(c["mean"] or 10, 1)))
+            for ai, w in ((who_ai, 1), ("all", weight.get(c["ai"], 0))):
+                for k in (slug, "both"):
+                    slot = by.setdefault((k, ai), {}).setdefault(n, [0, 0])
+                    slot[0] += w * point
+                    slot[1] += c["mentions"]
+    data["answers"] = {k: {n: (i, v[1]) for i, (n, v) in enumerate(sorted(got.items(), key=lambda x: (-x[1][0], x[0])), 1)}
+                       for k, got in by.items()}
+    data["asked"] = [{"slug": s, "text": qs[s]["text"], "from": qs[s]["from"], "to": qs[s]["to"],
+                      "trials": {k: next((t for m, t in qs[s]["trials"].items() if m.startswith(pre)), 0) for k, _, pre in AIS}}
+                     for s in (WORK, MID) if s in qs]
+    #측정 방법이 크게 바뀐 주(앞자리 버전이 다름)와는 순위를 견줄 수 없어 뺌
+    major = lambda w: (g["versions"].get(w) or "").split(".")[0]
+    weeks = [w for w in g["weeks"] if major(w) == major(g["weeks"][-1])]
+    coding = {e["name"] for q in g["questions"] if q["slug"] not in qs for e in q["names"].values()}
+    data["moves"] = {"weeks": weeks, "trend": {n: t for n, t in g["trend"].items() if n not in coding}}
+    seen = set()
+    for c in data["certs"]:
+        seen.add(tidy(c["name"]))
+        c["ai_slug"] = slugs.get(tidy(c["name"])) or c.get("ai_slug")
+    data["certs"] = [c for c in data["certs"] if c["code"]]
+    data["certs"] += [{"code": None, "name": names[n], "ai_slug": slugs[n], "ages": {}, "total": 0, "schedule": []}
+                      for n in names if n not in seen or not any(tidy(c["name"]) == n for c in data["certs"])]
+    for c in data["certs"]:
+        c["ai_rank"] = data["answers"][("both", "all")].get(tidy(c["name"]), (None,))[0]
+    data["ai_total"] = len(data["answers"][("both", "all")])
+
+
+def view(data, age, ai="all", q=None):
+    #나이대에 맞는 질문의 AI 순위를 입힌 자료
+    got = data["answers"].get((q or question_of(age), ai), {})
+    return dict(data, certs=[dict(c, ai_rank=got.get(tidy(c["name"]), (None,))[0]) for c in data["certs"]], ai_total=len(got))
 
 
 #숫자 관련
@@ -102,7 +171,8 @@ def ranking(data, age):
 
 
 def ai_in(c):
-    return c["ai_rank"] is not None and c["ai_rank"] <= AI_CUT
+    #최근 4주 동안 AI 답변에 한 번이라도 나왔는지
+    return c["ai_rank"] is not None
 
 
 def analyse(data, age):
@@ -113,15 +183,12 @@ def analyse(data, age):
     ai_only = sorted([c for c in data["certs"] if ai_in(c) and c["code"] and rank.get(c["name"], 999) > PEER_TOP
                       and recv(c, age) >= MIN_N], key=lambda c: c["ai_rank"])
     thin = [c for c in data["certs"] if c["code"] and 0 < recv(c, age) < MIN_N]
-    none = sorted([c for c in data["certs"] if not c["code"] and ai_in(c)], key=lambda c: c["ai_rank"])
     return {"rows": rows, "rank": rank, "top": top, "hits": hits, "missed": missed,
-            "ai_only": ai_only, "thin": thin, "none": none}
+            "ai_only": ai_only, "thin": thin}
 
 
 def ai_text(c, total):
-    if c["ai_rank"] is None:
-        return f"AI 언급 {total}개 밖"
-    return f"AI 언급 {c['ai_rank']}위"
+    return f"AI 언급 {c['ai_rank']}위" if c["ai_rank"] else "AI 답변에 없음"
 
 
 def gr_link(c):
@@ -217,7 +284,7 @@ def gap_view(c, p, total, n_rows):
     dot = f"<i class='d ai' style='left:{pos(ai)}%'></i>" if ai else ""
     lo, hi = sorted((pos(p), pos(ai))) if ai else (0, 0)
     link = f"<i class='ln' style='left:{lo}%;width:{round(hi - lo, 1)}%'></i>" if ai else ""
-    label = f"AI 언급 <b class='num'>{ai}위</b>{delta_html(c)}" if ai else "AI 언급 <b>없음</b>"
+    label = f"AI 언급 <b class='num'>{ai}위</b>" if ai else "AI 언급 <b>없음</b>"
     return (f"<div class='gap{'' if ai_in(c) else ' low'}'><div class='track' aria-hidden='true'>{link}<i class='d real' style='left:{pos(p)}%'></i>{dot}</div>"
             f"<p><span>{label}</span><span class='gv'>{verdict}</span></p></div>")
 
@@ -277,7 +344,7 @@ def slope(data, age, r):
     return (f"<div class='slope'><div class='sb'><div><p class='sh'>실제로 많이 딴 순위</p><ol>{left}</ol></div>"
             f"<svg viewBox='0 0 100 {len(top) * 2}' preserveAspectRatio='none' style='--n:{len(top)}' aria-hidden='true'>{lines}</svg>"
             f"<div><p class='sh'>AI 답변 속 순위</p><ul aria-hidden='true'>{rt}</ul></div></div>"
-            f"<p class='sl'><i class='on'></i>AI 언급 {AI_CUT}위 안<i class='off'></i>{AI_CUT}위 밖이거나 없음</p></div>")
+            f"<p class='sl'><i class='on'></i>AI 답변에 나옴<i class='off'></i>나오지 않음</p></div>")
 
 
 def verdict(data, age, r):
@@ -288,23 +355,23 @@ def verdict(data, age, r):
     miss = ""
     if r["missed"]:
         c = r["missed"][0]
-        tail = f"AI 언급은 {c['ai_rank']}위입니다" if c["ai_rank"] else "AI 답변에는 없습니다"
+        tail = f"{QNAME[question_of(age)]}의 AI 답변에는 없습니다"
         miss = (f"<p class='missed'><a href='cert/{esc(c['code'])}.html'>{esc(c['name'])}</a>{josa(c['name'], '은', '는')} "
                 f"{who(age)} 취득 {r['rank'][c['name']]}위(<span class='num'>{recv(c, age):,}</span>명)이지만 {tail}.</p>")
     return (f"<div class='score'><p class='big num'>{hit}<small>/{n}</small></p>"
-            f"<p class='say'>{people(age)} 가장 많이 딴 자격증 {n}개 중 {hit}개가 AI 언급 {AI_CUT}위 안에 듭니다.</p></div>{miss}")
+            f"<p class='say'>{people(age)} 가장 많이 딴 자격증 {n}개 중 {hit}개가 AI 답변에 나왔습니다.</p></div>{miss}")
 
 
 def compare(data, age, r):
     total = data["ai_total"]
     out = ""
     if r["missed"]:
-        out += (f"<section class='box'><h2>{'또래는' if age != ALL else '사람들은'} 많이 땄는데 AI는 덜 말한 자격증</h2>"
-                f"<p class='rule'>{who(age)} 취득 {PEER_TOP}위 안, AI 언급 {AI_CUT}위 밖</p>"
+        out += (f"<section class='box'><h2>{'또래는' if age != ALL else '사람들은'} 많이 땄는데 AI는 말하지 않은 자격증</h2>"
+                f"<p class='rule'>{who(age)} 취득 {PEER_TOP}위 안, {QNAME[question_of(age)]}의 최근 4주 AI 답변에 없음</p>"
                 f"<ul class='picks'>{pick_list(r['missed'], age, total, r, 'real')}</ul></section>")
     if r["ai_only"]:
-        out += (f"<section class='box'><h2>AI는 자주 말하는데 {'또래는' if age != ALL else '사람들은'} 덜 딴 자격증</h2>"
-                f"<p class='rule'>AI 언급 {AI_CUT}위 안, {who(age)} 취득 {PEER_TOP}위 밖</p>"
+        out += (f"<section class='box'><h2>AI는 말했는데 {'또래는' if age != ALL else '사람들은'} 덜 딴 자격증</h2>"
+                f"<p class='rule'>{QNAME[question_of(age)]}의 AI 답변에 나왔지만 {who(age)} 취득은 {PEER_TOP}위 밖</p>"
                 f"<ul class='picks'>{pick_list(r['ai_only'], age, total, r, 'ai')}</ul></section>")
     return f"<div class='duo'>{out}</div>" if out else ""
 
@@ -326,27 +393,27 @@ def panel(data, age, r, base, hidden):
     wrap = lambda x, cls="": f"<div class='panel {cls}' data-age='{esc(age)}'{' hidden' if hidden else ''}>{x}</div>"
     listing = (f"<section class='sec listsec'><div class='sechead'><div><h2>{people(age)} 많이 딴 자격증 {len(rows)}개</h2>"
                f"<p class='rule'>지금까지 {data['stat_year']}년 통계를 모은 국가자격 {counted(data)}개 종목 기준</p></div>{toolbar()}</div>"
-               f"<p class='key'><span><i class='real'></i>실제 취득 순위</span><span><i class='ai'></i>AI 언급 순위</span><span>왼쪽일수록 높은 순위</span></p>"
+               f"<p class='key'><span><i class='real'></i>실제 취득 순위</span><span><i class='ai'></i>AI 언급 순위({QNAME[question_of(age)]}, AI 6곳 합산)</span><span>왼쪽일수록 높은 순위</span></p>"
                f"<ol class='grid' data-show='{SHOW}'>{cards or '<li class=empty>이 나이대 취득 통계가 부족합니다.</li>'}</ol>"
                f"<p class='empty nohit' hidden>찾는 자격증이 이 나이대 목록에 없습니다. 이름 일부나 등급(기사, 기능사)으로 다시 찾아보세요.</p>{more}</section>")
-    return (wrap(verdict(data, age, r)), wrap(slope(data, age, r) if r["top"] else "", "pslope"),
-            wrap(compare(data, age, r)), wrap(listing))
+    return (wrap(verdict(data, age, r), "psay"), wrap(slope(data, age, r) if r["top"] else "", "pslope"),
+            wrap(compare(data, age, r), "pduo"), wrap(listing))
 
 
 def counted(data):
     return sum(1 for c in data["certs"] if c.get("total"))
 
 
-def unlinked(data, r):
+def unlinked(data):
     #취득 통계가 없는 AI 언급 항목은 접어 둠
-    cert, study = split_none(r["none"])
+    cert, study = split_none(sorted((c for c in data["certs"] if not c.get("total") and c["ai_rank"]), key=lambda c: c["ai_rank"])[:40])
     li = lambda xs: "".join(f"<li><span>{esc(c['name'])}</span><span class='num'>AI 언급 {c['ai_rank']}위</span></li>" for c in xs)
     if not cert and not study:
         return ""
     return (f"<details class='box fold'><summary>비교에서 뺀 AI 언급 항목 {len(cert) + len(study)}개</summary>"
             "<p class='rule'>한국산업인력공단이 시행하는 시험이 아니어서 취득자 수를 같은 기준으로 비교할 수 없습니다.</p><div class='two'>"
             + (f"<div><h3>다른 기관의 자격증과 시험</h3><ul class='pairs'>{li(cert)}</ul></div>" if cert else "")
-            + (f"<div><h3>언어·도구·제도</h3><ul class='pairs'>{li(study)}</ul></div>" if study else "") + "</div></details>")
+            + (f"<div><h3>기관·제도·그 밖</h3><ul class='pairs'>{li(study)}</ul></div>" if study else "") + "</div></details>")
 
 
 def tabs(data, results, default):
@@ -371,7 +438,7 @@ def toolbar():
             f"<button type='button' data-view='cards' aria-pressed='true' aria-label='카드로 보기'>{svg('cards')}</button></div></div>")
 
 
-def sheet_table(data, results):
+def sheet_table(data, results, ai_tables):
     lines = ""
     for age in data["age_groups"]:
         r = results[age]
@@ -392,26 +459,49 @@ def sheet_table(data, results):
                     f"(<b class='num'>{n_hi}/{PEER_TOP}</b>). <b>{esc('·'.join(los))}</b>는 가장 적게 겹칩니다(<b class='num'>{n_lo}/{PEER_TOP}</b>).</p>")
     return (f"<section class='sec' id='sheet'><h2>나이대마다 얼마나 겹칠까</h2>{find}"
             f"<ol class='omr box'>{lines}</ol>"
-            f"<p class='rule'>왼쪽부터 취득 1~{PEER_TOP}위이고, 색칠한 칸은 AI 언급 {AI_CUT}위 안에도 든 자격증입니다. 줄을 누르면 화면 전체가 그 나이대로 바뀝니다.</p></section>")
+            f"<p class='rule'>왼쪽부터 취득 1~{PEER_TOP}위이고, 색칠한 칸은 AI 답변에 나온 자격증입니다. 10~30대는 직장인 질문, 40대부터는 중장년 질문의 답변과 비교했습니다.</p>"
+            f"{ai_tables}</section>")
+
+
+def ai_table(data, age, r):
+    #고른 나이대를 AI마다 비교: 줄을 누르면 첫 화면이 그 AI로 바뀜
+    q, lines = question_of(age), ""
+    for key, name, _ in AIS:
+        got = data["answers"].get((q, key), {})
+        on = [tidy(c["name"]) in got for c in r["top"]]
+        marks = "".join(f"<i class='{'on' if x else ''}'></i>" for x in on)
+        lines += (f"<li><a href='?ai={key}' data-ai='{key}' aria-label='{name}, {len(on)}개 중 {sum(on)}개'><span class='lab'>{name}</span><span class='marks' aria-hidden='true'>{marks}</span>"
+                  f"<span class='pt num'>{sum(on)}<small>/{len(on)}</small></span></a></li>")
+    return (f"<h3 class='aih'>{people(age)} 많이 딴 자격증, 내가 쓰는 AI는 몇 개나 말했을까</h3>"
+            f"<ol class='omr ais box'>{lines}</ol>"
+            f"<p class='rule'>{QNAME[q]}에 AI마다 최근 4주 동안 {sum(max(x['trials'].values()) for x in data['asked'] if q in (x['slug'], 'both'))}번 답한 결과라 한두 번의 답으로도 숫자가 바뀔 수 있습니다. 줄을 누르면 첫 화면이 그 AI의 답변으로 바뀝니다.</p>")
 
 
 def asked(data):
-    qs = data.get("questions") or []
-    if not isinstance(qs, list) or not qs:
-        return ""
-    items = "".join(f"<li>{esc(q)}</li>" for q in qs)
-    return (f"<section class='sec asked'><div><h2>AI에게 던진 질문 {len(qs)}개</h2>"
-            f"<p class='rule'>GenRank.com은 여러 AI에게 이 질문을 하고 답변에 나온 자격증을 셌습니다. "
-            f"직장인과 중장년에게 맞춘 질문이 있어서 나이대마다 겹치는 정도가 다를 수 있습니다.</p></div><ul class='qlist'>{items}</ul></section>")
+    items = ""
+    for q in data["asked"]:
+        got = sorted(data["answers"][(q["slug"], "all")].items(), key=lambda x: x[1][0])[:5]
+        label = {tidy(c["name"]): c["name"] for c in data["certs"]}
+        items += f"<li><b>{esc(q['text'])}</b><small>많이 나온 답: {esc(', '.join(label.get(n, n) for n, _ in got))}</small></li>"
+    return (f"<section class='sec asked'><div><h2>AI에게 던진 질문</h2>"
+            f"<p class='rule'>GenRank.com이 매주 AI 6곳에 묻는 질문입니다. 이 분야에는 코딩 언어를 묻는 질문도 있지만 자격증과 상관없어 비교에서 뺐습니다.</p></div>"
+            f"<ul class='qlist'>{items}</ul></section>")
+
+
+def picks_bar(data):
+    opts = "".join(f"<option value='{k}'>{n}</option>" for k, n, _ in AIS)
+    qs = "".join(f"<option value='{q['slug']}'>{esc(q['text'])}</option>" for q in data["asked"])
+    return (f"<div class='pickbar' id='pickbar'><label><span>AI 고르기</span><select id='ai'><option value='all'>AI 6곳 모두</option>{opts}</select></label>"
+            f"<label><span>AI에게 한 질문</span><select id='ask'>{qs}<option value='both'>두 질문 모두</option></select></label></div>")
 
 
 def method(data):
     return (f"<section class='sec method' id='about'><h2>데이터 출처와 계산 기준</h2>{when_note(data)}<dl>"
-            f"<div><dt>AI 언급 순위</dt><dd>GenRank.com '학습 및 스킬 개발' 분야에서 여러 AI의 답변에 자주 나온 순서입니다. "
+            f"<div><dt>AI 언급 순위</dt><dd>GenRank.com의 질문별 답변 집계를 씁니다. 최근 4주 동안 더 많은 AI가, 더 앞에서 말한 자격증일수록 순위가 높습니다. GenRank.com이 공개한 계산식에 따라 이 사이트에서 질문별로 다시 계산한 순위라 GenRank.com의 분야 전체 순위와 다릅니다. "
             f"AI가 그 자격증을 추천했다는 뜻은 아닙니다. {esc(data['week'])} 측정 주의 순위이고 매주 갱신합니다.</dd></div>"
             f"<div><dt>실제 취득 순위</dt><dd>한국산업인력공단 '국가자격취득자 현황'에서 {esc(data['stat_year'])}년 1~12월 취득자를 나이대별로 더했습니다. "
             f"나이는 자격을 딴 때 기준이고, 순위는 지금까지 통계를 모은 {counted(data)}개 종목 안에서 매깁니다.</dd></div>"
-            f"<div><dt>겹친 수 (예: 6/10)</dt><dd>그 나이대 취득 1~{PEER_TOP}위 자격증 중 AI 언급 {AI_CUT}위 안에도 든 자격증의 수입니다.</dd></div>"
+            f"<div><dt>겹친 수 (예: 6/10)</dt><dd>그 나이대 취득 1~{PEER_TOP}위 자격증 중 최근 4주 AI 답변에 한 번이라도 나온 자격증의 수입니다. 처음에는 10~30대에 직장인 질문, 40대부터 중장년 질문을 쓰고 전체에는 두 질문을 모두 씁니다.</dd></div>"
             f"<div><dt>비중이 평균의 N배</dt><dd>한 자격증의 취득자 중 그 나이대가 차지하는 비중을 전체 자격증의 평균 비중과 비교한 값입니다. {INDEX_CUT}배 이상일 때만 표시합니다.</dd></div>"
             f"<div><dt>취득자가 적을 때</dt><dd>취득자가 {MIN_N}명 미만인 자격증은 순위에서 빼고, {SMALL_N}명 미만이면 '표본 적음'이라고 적습니다."
             + (f" {'·'.join(data['age_out'])}는 {MIN_N}명 이상 딴 자격증이 없어 나이대에서 뺐습니다." if data["age_out"] else "") + "</dd></div></dl></section>")
@@ -420,22 +510,24 @@ def method(data):
 def home(data):
     base = baselines(data)
     ages = [ALL] + data["age_groups"]
-    results = {age: analyse(data, age) for age in ages}
+    views = {age: view(data, age) for age in ages}
+    results = {age: analyse(views[age], age) for age in ages}
     default = "20대" if "20대" in data["age_groups"] and results["20대"]["top"] else ALL
-    parts = [panel(data, age, results[age], base, age != default) for age in ages]
+    parts = [panel(views[age], age, results[age], base, age != default) for age in ages]
+    ais = "".join(f"<div class='panel' data-age='{esc(a)}'{'' if a == default else ' hidden'}>{ai_table(data, a, results[a])}</div>" for a in ages)
     say, chart, duo, listing = ("".join(p[k] for p in parts) for k in range(4))
     #순서: 비교 결과(첫 화면) → 두 갈래 비교 → 나이대별 → 맞춤 찾기 → 주간 변화 → 전체 목록 → 질문 → 기준
     body = (f"<section class='hero'><div class='hl'><h1>AI가 주목한 자격증,<br>사람들은 실제로 무엇을 땄을까?</h1>"
-            f"{tabs(data, results, default)}{say}</div><div class='hr'>{chart}</div>{when_note(data)}</section>"
-            f"<div class='dday' id='dday' hidden></div>{duo}{sheet_table(data, results)}{situation(data)}{weekly(data)}"
-            f"<div id='list'>{listing}</div>{unlinked(data, results[default])}{asked(data)}{method(data)}")
+            f"{tabs(data, results, default)}{picks_bar(data)}{say}</div><div class='hr'>{chart}</div>{when_note(data)}</section>"
+            f"<div class='dday' id='dday' hidden></div>{duo}{sheet_table(data, results, ais)}{situation(data)}{weekly(data)}"
+            f"<div id='list'>{listing}</div>{unlinked(data)}{asked(data)}{method(data)}")
     r = results[default]
     desc = (f"AI 답변에 자주 등장한 자격증과 실제 취득 순위를 {span(data)} 나이대별로 비교합니다. "
-            f"{who(default)} 취득 상위 {len(r['top'])}개 중 {len(r['hits'])}개는 AI 답변에도 자주 나옵니다.")
+            f"{who(default)} 취득 상위 {len(r['top'])}개 중 {len(r['hits'])}개가 AI 답변에 나왔습니다.")
     return page(f"{TITLE} · AI가 주목한 자격증, 사람들은 실제로 무엇을 땄을까", desc, "index.html", body, data, "index.html")
 
 
-#내 상황·주간 변화·합격률 관련
+#내 상황·주간 변화 관련
 GROUPS = [  #관심 분야 → 큐넷 직무분야(중분류) 이름 그대로
     ("IT·소프트웨어", ["정보기술"]),
     ("전기·전자", ["전기", "전자"]),
@@ -467,43 +559,31 @@ def rate(c, age):
     return (c["ages"].get(age) or {}).get("rate")
 
 
-def delta(c):
-    #지난 측정 주 대비 AI 언급 순위 변화 (+면 오름)
-    t = [x["rank"] for x in c.get("ai_trend") or []]
-    if len(t) < 2 or t[-1] is None:
-        return None
-    if t[-2] is None:
-        return "new"
-    return t[-2] - t[-1]
-
-
-def delta_html(c):
-    d = delta(c)
-    if d == "new":
-        return "<small class='dl up'>새로 등장</small>"
-    if not d:
-        return ""
-    return f"<small class='dl {'up' if d > 0 else 'down'}'>{'▲' if d > 0 else '▼'}{abs(d)}</small>"
-
-
 def weekly(data):
-    moved = [(delta(c), c) for c in data["certs"] if delta(c) not in (None, 0)]
-    if not moved:
+    m = data["moves"]
+    if len(m["weeks"]) < 2:
         return ""
-    new = [c for d, c in moved if d == "new"]
-    num = sorted([(d, c) for d, c in moved if d != "new"], key=lambda x: -x[0])
-    ups = [c for d, c in num if d > 0][:3] + new[:2]
-    downs = [c for d, c in reversed(num) if d < 0][:3]
-    weeks = [x["week"] for x in data["certs"][0].get("ai_trend") or []]
-    prev = weeks[-2][5:].replace("-", ".") if len(weeks) > 1 else ""
+    a, b = m["weeks"][0], m["weeks"][-1]
+    known = {tidy(c["name"]): c["code"] for c in data["certs"] if c["code"] and c.get("total")}
+    exams = {tidy(c["name"]) for c in split_none([c for c in data["certs"] if not c.get("total")])[0]}
+    #자격증만, 한 번이라도 50위 안에 든 것만 (아래쪽 순위는 답변 하나로도 크게 움직임)
+    moved = sorted(((t[a] - t[b], n, t[a], t[b]) for n, t in m["trend"].items()
+                    if t.get(a) and t.get(b) and min(t[a], t[b]) <= 50 and (tidy(n) in known or tidy(n) in exams)), reverse=True)
 
-    def chip(c):
-        inner = f"<b>{esc(c['name'])}</b><span class='num'>{c['ai_rank']}위</span>{delta_html(c)}"
-        return (f"<li><a href='cert/{esc(c['code'])}.html'>{inner}</a></li>" if c["code"] else f"<li><span>{inner}</span></li>")
-    return (f"<section class='sec'><h2>이번 주 AI 언급 순위가 움직인 자격증</h2>"
-            f"<p class='rule num'>{prev} → {esc(data['week'][5:].replace('-', '.'))}</p>"
-            f"<div class='wl box'><div><h3>오름</h3><ul>{''.join(chip(c) for c in ups) or '<li class=empty>없음</li>'}</ul></div>"
-            f"<div><h3>내림</h3><ul>{''.join(chip(c) for c in downs) or '<li class=empty>없음</li>'}</ul></div></div></section>")
+    def rows(xs):
+        out = ""
+        for d, n, x, y in xs:
+            code = known.get(tidy(n))
+            inner = f"<b>{esc(n)}</b><span class='num'>{x}위 → {y}위</span>"
+            out += f"<li><a href='cert/{esc(code)}.html'>{inner}</a></li>" if code else f"<li><span>{inner}</span></li>"
+        return out or "<li class='empty'>없음</li>"
+    ups, downs = [x for x in moved if x[0] >= 2][:4], [x for x in reversed(moved) if x[0] <= -2][:4]
+    if not ups and not downs:
+        return ""
+    day = lambda w: f"{int(w[5:7])}월 {int(w[8:])}일"
+    return (f"<section class='sec' id='moves'><h2>AI 언급 순위가 바뀐 자격증</h2>"
+            f"<p class='rule'>{day(a)} 주와 {day(b)} 주의 GenRank.com 학습 분야 전체 순위를 비교했습니다. 한 번이라도 50위 안에 든 자격증만 보여 주고, 측정 방법이 바뀌기 전 주는 뺐습니다.</p>"
+            f"<div class='wl box'><div><h3>순위 오름</h3><ul>{rows(ups)}</ul></div><div><h3>순위 내림</h3><ul>{rows(downs)}</ul></div></div></section>")
 
 
 def situation(data):
@@ -548,7 +628,7 @@ def og_image(data, c, ranks):
     d.text((80, 64), "자격증 레이더", font=F(32), fill="#d5aa62")
     d.text((80, 128), c["name"], font=F(size), fill="#ffffff")
     for x, k, v, col in ((80, f"{data['stat_year']}년 {who(age)} 실제 취득", f"{p}위" if p else "-", "#ffffff"),
-                         (620, "AI 답변 속 언급", f"{c['ai_rank']}위" if c["ai_rank"] else "없음", "#d5aa62")):
+             (620, "AI 답변 속 언급", (lambda k: f"{k[0]}위" if k else "없음")(data["answers"][(question_of(age), "all")].get(tidy(c["name"]))), "#d5aa62")):
         d.text((x, 318), k, font=F(32), fill="#c3cec8")
         d.text((x, 362), v, font=F(120), fill=col)
     d.text((80, 540), f"{who(age)} 취득자 {n:,}명", font=F(30), fill="#c3cec8")
@@ -623,13 +703,26 @@ def stage(s, today):
     return "종료"
 
 
+def ai_block(data, c):
+    n, rows = tidy(c["name"]), ""
+    for q in data["asked"]:
+        got = data["answers"][(q["slug"], "all")].get(n)
+        cells = "".join(f"<li class='{'on' if k else ''}'><span>{name}</span><b class='num'>{k}<small>/{q['trials'][key]}</small></b></li>"
+                        for key, name, _ in AIS for k in [data["answers"].get((q["slug"], key), {}).get(n, (0, 0))[1]])
+        rows += (f"<div><h3>{esc(q['text'])}</h3><p class='rule'>{f'AI 언급 {got[0]}위' if got else '최근 4주 답변에 나오지 않음'}</p>"
+                 + (f"<ul class='said'>{cells}</ul>" if got else "") + "</div>")
+    return (f"<section class='box wide'><h2>어떤 AI가 얼마나 말했나</h2>"
+            f"<p class='rule'>{int(data['asked'][0]['from'][5:7])}월 {int(data['asked'][0]['from'][8:])}일 주부터 4주 동안 답변에 나온 횟수입니다.</p><div class='two'>{rows}</div></section>")
+
+
 def detail(data, c, ranks):
     total = data["ai_total"]
     rows, peak = dist(data, c, ranks)
-    trend = [t for t in c["ai_trend"] if t["rank"] is not None]
-    trend_html = ("<h2>AI 언급 순위 변화</h2><p class='trend'>" + " → ".join(
-        f"<span class='num'>{esc(t['week'][5:].replace('-', '.'))}</span> <b class='num'>{t['rank']}위</b>" for t in trend[-4:]) + "</p>"
-        if len(trend) > 1 else "")
+    m = data["moves"]
+    mine = next((t for n, t in m["trend"].items() if tidy(n) == tidy(c["name"])), {})
+    steps = [(w, mine[w]) for w in m["weeks"] if mine.get(w)]
+    trend_html = ("<h2>GenRank.com 순위 변화</h2><p class='trend'>" + " → ".join(
+        f"<span class='num'>{esc(w[5:].replace('-', '.'))}</span> <b class='num'>{k}위</b>" for w, k in steps) + "</p>" if len(steps) > 1 else "")
     today = date.today().isoformat()
     rounds = [r for r in clean_rounds(c["schedule"]) if stage(r, today) != "종료"]
     grade_name = grade(c["name"])
@@ -663,8 +756,8 @@ def detail(data, c, ranks):
                 f"전체 취득자의 {(c['ages'][peak].get('share') or 0)}%입니다.")
     else:
         lede = "나이대별 취득 통계가 없습니다."
-    ai_pill = (f"<span class='pill hit'>AI 언급 {c['ai_rank']}위</span>" if ai_in(c)
-               else f"<span class='pill miss'>{'AI 언급 ' + str(c['ai_rank']) + '위' if c['ai_rank'] else f'AI 언급 {total}개 안에 없음'}</span>")
+    ai_pill = (f"<span class='pill hit'>두 질문 합쳐 AI 언급 {c['ai_rank']}위</span>" if ai_in(c)
+               else f"<span class='pill miss'>{'AI 언급 ' + str(c['ai_rank']) + '위' if c['ai_rank'] else 'AI 답변에 없음'}</span>")
     body = f"""<a class="back" href="../index.html">{svg('back')}비교로 돌아가기</a>
 <div class="dgrid">
 <section class="box info">{ai_pill}
@@ -679,6 +772,7 @@ def detail(data, c, ranks):
 <p class="rule">막대는 취득자 수이고, 순위는 그 나이대에서 이 자격증이 몇 번째로 많이 취득됐는지입니다.</p>
 <ol class="dist"><li class="dh"><span>나이</span><span>취득자</span><span></span><span>순위</span></li>{rows}</ol>
 <p class="src">출처: 한국산업인력공단 국가자격취득자 현황 ({esc(data['stat_year'])}년, 최종 합격해 자격을 딴 사람 수)</p></section>
+{ai_block(data, c)}
 <section class="box wide"><h2>다가오는 시험</h2><ul class="tickets">{tickets}</ul>{sched_note}</section>
 </div>"""
     a = c["ages"].get("20대") or {}
@@ -720,12 +814,11 @@ def index_json(data, ranks):
         for age in [ALL] + data["age_groups"]:
             n = recv(c, age)
             rk = (ranks[age].get(c["name"]) if age in ranks else None)
-            ages[age] = {"n": n, "rank": rk, "rate": rate(c, age),
+            ages[age] = {"n": n, "rank": rk, "ai": data["answers"][(question_of(age), "all")].get(tidy(c["name"]), (None,))[0], "rate": rate(c, age),
                          "share": (c["ages"].get(age) or {}).get("share") if age != ALL else None}
-        d = delta(c)
         out[c["code"]] = {"name": c["name"], "recv": recv(c, "20대"), "ai": c["ai_rank"], "schedule": clean_rounds(c["schedule"]),
                           "group": group_of(c), "field": field_of(c), "grade": grade(c["name"]),
-                          "delta": d, "ages": ages}
+                          "ages": ages}
     return out
 
 
@@ -770,6 +863,11 @@ def main():
             f.write(text)
     with open(f"{OUT}/certs.json", "w", encoding="utf-8") as f:
         json.dump(index_json(data, ranks), f, ensure_ascii=False)
+    codes = {tidy(c["name"]): c["code"] for c in data["certs"] if c.get("total")}
+    names = {tidy(c["name"]): c["name"] for c in data["certs"]}
+    with open(f"{OUT}/answers.json", "w", encoding="utf-8") as f:   #AI·질문을 바꿀 때만 읽음
+        json.dump({f"{q}|{ai}": [[codes[n], names[n], k[0]] for n, k in got.items() if n in codes]
+                   for (q, ai), got in data["answers"].items()}, f, ensure_ascii=False)
     with open(f"{OUT}/robots.txt", "w") as f:
         f.write("User-agent: *\n" + f"Allow: /\nSitemap: {SITE_URL}/sitemap.xml\n")
     urls = "".join(f"<url><loc>{SITE_URL}/{p}</loc><lastmod>{data['updated'][:10]}</lastmod></url>"

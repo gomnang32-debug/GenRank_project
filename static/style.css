@@ -533,3 +533,20 @@ footer{max-width:none;width:min(1176px,100% - 64px);padding-left:0;padding-right
   .sb>div:last-child .sh{direction:rtl;justify-content:flex-start}
 }
 .gv:empty{display:none}
+
+/*AI·질문 고르기*/
+.pickbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:10px;margin-top:16px}
+.pickbar label>span{display:block;font-size:14px;color:var(--onsub);margin-bottom:6px}
+.pickbar select{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.28);color:var(--on);text-overflow:ellipsis}
+.pickbar option{background:var(--card);color:var(--ink)}
+.aih{margin:40px 0 0;font-size:20px}
+.ais a{grid-template-columns:132px 1fr 56px}
+/*상세: AI마다 말한 횟수*/
+.said{list-style:none;margin:12px 0 0;padding:0}
+.said li{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0;border-top:1px solid var(--line);color:var(--sub)}
+.said li.on{color:var(--ink)}
+.said b{font-size:18px}
+.said small{font-size:14px;font-weight:600;color:var(--sub)}
+.qlist small{display:block;margin-top:4px;font-size:14px;font-weight:400;color:var(--sub)}
+@media (max-width:760px){.pickbar{grid-template-columns:1fr}.ais a{grid-template-columns:112px 1fr 48px}.aih{margin-top:32px}}
+.duo .box:only-child{grid-column:1/-1}

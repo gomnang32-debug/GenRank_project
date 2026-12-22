@@ -62,6 +62,94 @@
     if (document.getElementById('savedList')) showSaved();
   });
 
+  //AI와 질문 고르기 (첫 화면과 바로 아래 두 칸만 바뀜. 기본값이면 미리 만든 화면을 그대로 씀)
+  var aiSel = document.getElementById('ai'), askSel = document.getElementById('ask'), base = {}, answers = null, turn = 0;
+  function askOf(age) { return age === '전체' ? 'both' : parseInt(age, 10) >= 40 ? 'learning-best-general-2' : 'learning-best-general'; }
+  function askName(q) { return q === 'both' ? '두 질문' : q === 'learning-best-general' ? '직장인 질문' : '중장년 질문'; }
+  function safe(t) { return String(t).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function link(c) { return "<a href='cert/" + safe(c.code) + ".html'>"; }
+  function recast() {
+    if (!aiSel) return;
+    var age = curAge(), q = askSel.value, ai = aiSel.value, mine = ++turn;
+    document.querySelectorAll('.ais a').forEach(function (a) { a.classList.toggle('cur', a.dataset.ai === ai && q === askOf(age)); });
+    var spots = ['psay', 'pslope', 'pduo'].map(function (k) {
+      var p = document.querySelector('.' + k + '[data-age="' + age + '"]');
+      if (!((k + age) in base)) base[k + age] = p.innerHTML;
+      return p;
+    });
+    function reset() { spots.forEach(function (p, i) { p.innerHTML = base[['psay', 'pslope', 'pduo'][i] + age]; }); }
+    if (ai === 'all' && q === askOf(age)) { reset(); return; }
+    loadCerts(function (all) {
+      loadAnswers(function (got) {
+        if (mine !== turn) return;
+        if (!all || !got) {
+          aiSel.value = 'all'; askSel.value = askOf(age); reset();
+          toast('AI별 답변을 불러오지 못했습니다. 잠시 뒤 다시 골라 주세요.'); return;
+        }
+        draw(spots, age, q, ai, all, got[q + '|' + ai] || []);
+      });
+    });
+  }
+  function draw(spots, age, q, ai, all, list) {
+    var rank = {}; list.forEach(function (x) { rank[x[0]] = x[2]; });
+    var rows = Object.keys(all).map(function (code) {
+      var a = (all[code].ages || {})[age] || {};
+      return { code: code, name: all[code].name, n: a.n || 0, real: a.rank, ai: rank[code] || null };
+    }).filter(function (c) { return c.real; }).sort(function (a, b) { return a.real - b.real; });
+    var top = rows.slice(0, 10), hit = top.filter(function (c) { return c.ai; }), miss = top.filter(function (c) { return !c.ai; });
+    var only = rows.slice(10).filter(function (c) { return c.ai; }).sort(function (a, b) { return a.ai - b.ai; });
+    var by = ai === 'all' ? 'AI' : aiSel.options[aiSel.selectedIndex].text, we = age === '전체' ? '사람들이' : age + '가', peer = age === '전체' ? '사람들은' : '또래는';
+    var says = "<div class='score'><p class='big num'>" + hit.length + '<small>/' + top.length + "</small></p><p class='say'>" +
+      we + ' 가장 많이 딴 자격증 ' + top.length + '개 중 ' + hit.length + '개가 ' + by + ' 답변에 나왔습니다.</p></div>';
+    if (miss[0]) says += "<p class='missed'>" + link(miss[0]) + safe(miss[0].name) + '</a>' + (iga(miss[0].name).slice(-1) === '이' ? '은 ' : '는 ') + age + ' 취득 ' + miss[0].real +
+      "위(<span class='num'>" + miss[0].n.toLocaleString() + '</span>명)이지만 ' + askName(q) + '의 ' + by + ' 답변에는 없습니다.</p>';
+    spots[0].innerHTML = says;
+    var right = top.slice().sort(function (a, b) { return (a.ai || 999) - (b.ai || 999) || a.real - b.real; });
+    var cls = function (c) { return c.ai ? 'on' : 'off'; };
+    var lines = miss.concat(hit).map(function (c) {
+      return "<line x1='0' y1='" + (top.indexOf(c) * 2 + 1) + "' x2='100' y2='" + (right.indexOf(c) * 2 + 1) + "' class='" + cls(c) + "'/>";
+    }).join('');
+    spots[1].innerHTML = "<div class='slope'><div class='sb'><div><p class='sh'>실제로 많이 딴 순위</p><ol>" + top.map(function (c, i) {
+      return "<li class='" + cls(c) + "'>" + link(c) + "<b class='num'>" + (i + 1) + '</b><span>' + safe(c.name) + "</span></a><span class='sr'>" + by + ' 언급 ' + (c.ai ? c.ai + '위' : '없음') + '</span></li>';
+    }).join('') + "</ol></div><svg viewBox='0 0 100 " + top.length * 2 + "' preserveAspectRatio='none' style='--n:" + top.length + "' aria-hidden='true'>" + lines +
+      "</svg><div><p class='sh'>" + by + " 답변 속 순위</p><ul aria-hidden='true'>" + right.map(function (c) {
+        return "<li class='" + cls(c) + "'><b class='num'>" + (c.ai || '없음') + '</b><span>' + safe(c.name) + '</span></li>';
+      }).join('') + "</ul></div></div><p class='sl'><i class='on'></i>" + by + " 답변에 나옴<i class='off'></i>나오지 않음</p></div>";
+    function picks(xs, main) {
+      return "<ul class='picks'>" + xs.slice(0, 3).map(function (c) {
+        var real = "<span class='pr" + (main === 'real' ? ' main' : '') + "'><small>실제 취득</small><b class='num'>" + c.real + '위</b></span>';
+        var say = "<span class='pr" + (main === 'ai' ? ' main' : '') + "'><small>" + by + " 언급</small><b class='num'>" + (c.ai ? c.ai + '위' : '없음') + '</b></span>';
+        return '<li>' + link(c) + "<span class='pn'><b>" + safe(c.name) + "</b><small class='num'>" + c.n.toLocaleString() + '명 취득</small></span>' + (main === 'real' ? real + say : say + real) + '</a></li>';
+      }).join('') + '</ul></section>';
+    }
+    var out = '', neun = by === 'AI' || by === 'ChatGPT' || by === 'Claude' || by === 'Gemini' || /개요$/.test(by) ? '는' : '은';
+    if (miss.length) out += "<section class='box'><h2>" + peer + ' 많이 땄는데 ' + by + neun + " 말하지 않은 자격증</h2><p class='rule'>" + age + ' 취득 10위 안, ' + askName(q) + '의 최근 4주 답변에 없음</p>' + picks(miss, 'real');
+    if (only.length) out += "<section class='box'><h2>" + by + neun + ' 말했는데 ' + peer + " 덜 딴 자격증</h2><p class='rule'>" + askName(q) + '의 답변에 나왔지만 ' + age + ' 취득은 10위 밖</p>' + picks(only, 'ai');
+    spots[2].innerHTML = out ? "<div class='duo'>" + out + '</div>' : '';
+  }
+  function loadAnswers(done) {
+    if (answers) return done(answers);
+    fetch('answers.json?v=' + (document.body.dataset.ver || '')).then(function (r) { if (!r.ok) throw r; return r.json(); })
+      .then(function (j) { answers = j; }).catch(function () {}).then(function () { done(answers); });
+  }
+  if (aiSel) {
+    var wantAi = new URLSearchParams(location.search).get('ai');
+    if (wantAi && document.querySelector('#ai option[value="' + CSS.escape(wantAi) + '"]')) aiSel.value = wantAi;
+    aiSel.addEventListener('change', function () { keepAi(); recast(); });
+    askSel.addEventListener('change', recast);
+    document.querySelectorAll('.ais a').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault(); aiSel.value = a.dataset.ai; askSel.value = askOf(curAge()); keepAi(); recast();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+  }
+  function keepAi() {  //고른 AI를 주소에 남겨 그대로 공유할 수 있게
+    var u = new URL(location.href);
+    if (aiSel.value === 'all') u.searchParams.delete('ai'); else u.searchParams.set('ai', aiSel.value);
+    history.replaceState(null, '', u);
+  }
+
   //나이대 탭 (주소 ?age= → 지난 선택 → 기본값 순)
   var radios = document.querySelectorAll('.tabs input[name=age]');
   function choose(age, push) {
@@ -69,7 +157,9 @@
     if (!r || r.disabled) return false;
     r.checked = true;
     document.querySelectorAll('.panel').forEach(function (p) { p.hidden = p.dataset.age !== age; });
-    document.querySelectorAll('.omr a').forEach(function (a) { a.classList.toggle('cur', a.dataset.age === age); });
+    document.querySelectorAll('.omr a[data-age]').forEach(function (a) { a.classList.toggle('cur', a.dataset.age === age); });
+    if (askSel) askSel.value = askOf(age);
+    recast();
     put(AGEKEY, age);
     if (push !== false && history.replaceState) {
       var u = new URL(location.href); u.searchParams.set('age', age); history.replaceState(null, '', u);
@@ -129,7 +219,7 @@
     if (!(want && choose(want, false)) && !(last && choose(last, false))) {
       var on = document.querySelector('.tabs input:checked'); if (on) choose(on.value, false);
     }
-    document.querySelectorAll('.omr a').forEach(function (a) {
+    document.querySelectorAll('.omr a[data-age]').forEach(function (a) {
       a.addEventListener('click', function (e) {
         e.preventDefault();
         if (choose(a.dataset.age)) window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -280,13 +370,13 @@
       rows.slice(0, 3).forEach(function (r, i) {
         var li = el('li'), a = el('a'); a.href = 'cert/' + r.code + '.html';
         var reason;
-        if (!r.c.ai) reason = 'AI 답변에는 나오지 않는 자격증입니다.';
-        else if (r.c.ai - r.a.rank >= 10) reason = '취득 순위에 비해 AI 언급은 적은 편입니다.';
-        else if (r.a.rank - r.c.ai >= 10) reason = '취득 순위에 비해 AI 언급이 많은 편입니다.';
+        if (!r.a.ai) reason = 'AI 답변에는 나오지 않은 자격증입니다.';
+        else if (r.a.ai - r.a.rank >= 10) reason = '취득 순위에 비해 AI 언급은 적은 편입니다.';
+        else if (r.a.rank - r.a.ai >= 10) reason = '취득 순위에 비해 AI 언급이 많은 편입니다.';
         else reason = '취득 순위와 AI 언급 순위가 비슷합니다.';
         a.append(el('span', 'sno num', String(i + 1)), el('b', 'sname', r.c.name), el('span', 'scnt num', r.a.n.toLocaleString() + '명 취득'));
         var dl = el('dl');
-        [['실제 취득', r.a.rank + '위'], ['AI 언급', r.c.ai ? r.c.ai + '위' : '없음']].forEach(function (x) {
+        [['실제 취득', r.a.rank + '위'], ['AI 언급', r.a.ai ? r.a.ai + '위' : '없음']].forEach(function (x) {
           var w = el('div'); w.append(el('dt', null, x[0]), el('dd', 'num', x[1])); dl.append(w);
         });
         a.append(dl, el('span', 'sreason', reason));

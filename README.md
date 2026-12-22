@@ -8,12 +8,12 @@ GenRank.com이 여러 AI에게 물어 모은 자격증 언급 순위와, 한국�
 - **지금은:** AI에게 물어보고 나온 답을 그대로 믿거나, 큐넷에서 일정을 따로 찾습니다.
 - **나아지는 점:** AI 답변 속 자격증이 내 나이대의 실제 선택과 얼마나 겹치는지 숫자로 보고, 고른 자격증의 접수일을 바로 저장합니다.
 
-> AI 언급 순위는 AI가 그 자격증을 '추천'했다는 뜻이 아니라, AI 답변에 등장한 횟수 순서입니다. GenRank.com이 이 분야에 던진 질문(직장인, 중장년 재취업 등)도 화면에 그대로 공개합니다.
+> AI 언급 순위는 AI가 그 자격증을 '추천'했다는 뜻이 아니라, AI 답변에 자주, 앞쪽에 나온 순서입니다. GenRank.com의 '직장인' 질문과 '중장년 재취업' 질문을 나눠 비교하고, 어떤 질문인지 화면에 그대로 공개합니다.
 
 ## 화면
 | 화면 | 하는 일 |
 |---|---|
-| 첫 화면 `index.html` | 나이대(전체, 10~70대) 고르기 → 겹친 수(예: 6/10)와 실제 취득 순위·AI 언급 순위를 잇는 선 → "또래는 많이 땄는데 AI는 덜 말한 자격증"과 그 반대 → 나이대별 겹침 → 내 상황에 맞는 자격증 찾기 → 이번 주 변화 → 많이 딴 자격증 (검색·정렬·목록 보기) → AI에게 던진 질문 → 데이터 기준 |
+| 첫 화면 `index.html` | 나이대(전체, 10~70대) ·AI(6곳)·질문 고르기 → 겹친 수(예: 6/10)와 실제 취득 순위·AI 언급 순위를 잇는 선 → "또래는 많이 땄는데 AI는 말하지 않은 자격증"과 그 반대 → 나이대별·AI별 겹침 → 내 상황에 맞는 자격증 찾기 → AI 언급 순위 변화 → 많이 딴 자격증 (검색·정렬·목록 보기) → AI에게 던진 질문 → 데이터 기준 |
 | 자격증 상세 `cert/종목코드.html` | 나이대별 취득자 막대, 나이대 안 순위, AI 언급 순위 변화, 다가오는 시험(구글 캘린더, .ics 3일 전 알림), 보관, 큐넷·GenRank 원본 링크, 자격증별 공유 그림(`og/종목코드.png`) |
 | 두 자격증 비교 `compare.html?a=코드&b=코드` | 두 자격증의 나이대 분포, AI 언급 순위, 취득 순위, 다음 접수일을 나란히 |
 | 보관함 `saved.html` | 보관한 자격증과 원서접수 D-day (브라우저에만 저장) |
@@ -23,12 +23,19 @@ GenRank.com이 여러 AI에게 물어 모은 자격증 언급 순위와, 한국�
 |---|---|---|
 | GenRank.com 언급 순위 | `GET https://www.genrank.com/api/v2/categories/activities-learning/rankings?language=ko` | 매주 |
 | GenRank.com 질문 목록 | `GET https://www.genrank.com/api/v2/categories/activities-learning/questions?language=ko` | 매주 |
+| GenRank.com 질문별·AI별 집계 | `GET https://www.genrank.com/api/v2/questions/{slug}/results?language=ko` | 매주 |
+| GenRank.com 지난 순위 | `GET https://www.genrank.com/api/v2/categories/activities-learning/history?language=ko` | 매주 |
 | GenRank.com 원본 페이지 (링크) | `https://www.genrank.com/ko-kr/e/{slug}` (slug는 순위 API가 줌) | - |
 | 국가자격 종목 목록 | `http://openapi.q-net.or.kr/api/service/rest/InquiryListNationalQualifcationSVC/getList` | 처음 한 번 (저장해 씀) |
 | 나이대별 취득자 | `https://apis.data.go.kr/B490007/qualAcquPtcond/getQualAcquPtcond` (`acquYy`, `qualgbCd=T`, `jmCd`, 한 쪽 최대 50줄) | 해마다 한 번 (저장해 씀) |
 | 시험일정 | `https://apis.data.go.kr/B490007/qualExamSchd/getQualExamSchdList` (올해·내년) | 매주 |
 
 ### 데이터 메모
+
+- 질문별 순위는 `questions/{slug}/results`의 최근 4주 집계로 이 사이트가 계산합니다. 식은 GenRank.com이 공개한 `가중치 × 나온 비율 × 1/(1+log10(평균 순서))`이고, GenRank.com의 분야 전체 순위와는 다른 값입니다.
+- 10~30대는 직장인 질문, 40대부터는 중장년 재취업 질문, 전체는 두 질문을 함께 씁니다. 코딩 언어를 묻는 질문은 자격증과 상관없어 뺐습니다.
+- AI 한 곳은 질문마다 4주 동안 4번 답합니다. 표본이 작다는 점을 화면에도 적었습니다.
+- 순위 변화는 측정 방법의 앞자리 버전이 같은 주끼리만 비교합니다.
 - 나이대 통계는 종목마다 1년치 월·지역·나이·성별 취득자를 받아 나이대별로 더합니다. 나이는 자격을 딴 때 기준입니다.
 - 가장 최근 해는 기능사만 먼저 올라오고 기사 등급이 늦게 채워져서, 기사(정보처리기사)와 기능사(지게차운전기능사)가 모두 있는 가장 최근 해를 씁니다.
 - 옛 '접수 동향' API(`InquiryRecpTotPtcondSVC/getTrendList`)는 2026-12 기준 빈 응답만 돌려줘서 쓰지 않습니다. 그래서 합격률은 보여 주지 않습니다.
