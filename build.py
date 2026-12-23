@@ -197,6 +197,24 @@ def gr_link(c):
     return GENRANK_PAGE
 
 
+def q_link(q):
+    #질문 페이지 (두 질문이면 분야 페이지)
+    return GENRANK_PAGE if q == "both" else f"https://www.genrank.com/ko-kr/q/{q}"
+
+
+def week_of(data):
+    return f"{int(data['week'][5:7])}월 {int(data['week'][8:])}일 측정 주"
+
+
+def source(data, q):
+    #AI 데이터 옆에 붙는 출처: 원본 질문 페이지와 측정 주
+    return f"<a class='srcq' href='{q_link(q)}'>출처: GenRank.com {QNAME[q]}</a>, {week_of(data)}"
+
+
+def age_page(age):
+    return f"age/{'all' if age == ALL else age[:2]}.html"
+
+
 #공통 틀 관련
 FONTS = ("<link rel='preconnect' href='https://cdn.jsdelivr.net' crossorigin>"
          "<link rel='stylesheet' href='https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css'>")
@@ -244,7 +262,7 @@ def page(title, desc, path, body, data, now, noindex=False, og=None):
 <meta property="og:image" content="{SITE_URL}/{og or 'og.png'}"><meta name="twitter:card" content="summary_large_image">
 <script>try{{if(localStorage.getItem('cert-radar-theme')==='dark')document.documentElement.dataset.theme='dark'}}catch(e){{}}</script>
 {FONTS}<link rel="stylesheet" href="{root}style.css?v={data['ver']}">
-</head><body data-ver="{data['ver']}" data-built="{esc(data['updated'][:10])}">
+</head><body data-ver="{data['ver']}" data-week="{week_of(data)}" data-built="{esc(data['updated'][:10])}">
 <header class="bar"><div class="barin">
 <a class="brand" href="{root}index.html"><svg viewBox='0 0 24 24' width='24' height='24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' aria-hidden='true'><circle cx='12' cy='12' r='8.5' opacity='.45'/><circle cx='12' cy='12' r='4.5' opacity='.7'/><path d='M12 12L18 6'/><circle cx='15.5' cy='8.5' r='1.6' fill='currentColor' stroke='none'/></svg>{TITLE}</a>
 <nav aria-label="메뉴">{side}</nav>
@@ -284,7 +302,7 @@ def gap_view(c, p, total, n_rows):
     dot = f"<i class='d ai' style='left:{pos(ai)}%'></i>" if ai else ""
     lo, hi = sorted((pos(p), pos(ai))) if ai else (0, 0)
     link = f"<i class='ln' style='left:{lo}%;width:{round(hi - lo, 1)}%'></i>" if ai else ""
-    label = f"AI 언급 <b class='num'>{ai}위</b>" if ai else "AI 언급 <b>없음</b>"
+    label = f"<a class='srcn' href='{esc(gr_link(c))}'>AI 언급 <b class='num'>{ai}위</b></a>" if ai else "AI 언급 <b>없음</b>"
     return (f"<div class='gap{'' if ai_in(c) else ' low'}'><div class='track' aria-hidden='true'>{link}<i class='d real' style='left:{pos(p)}%'></i>{dot}</div>"
             f"<p><span>{label}</span><span class='gv'>{verdict}</span></p></div>")
 
@@ -340,11 +358,11 @@ def slope(data, age, r):
     left = "".join(f"<li class='{'on' if ai_in(c) else 'off'}'><a href='cert/{esc(c['code'])}.html'><b class='num'>{i}</b>"
                    f"<span>{esc(c['name'])}</span></a><span class='sr'>AI 언급 {ai_label(c, data['ai_total'])}</span></li>"
                    for i, c in enumerate(top, 1))
-    rt = "".join(f"<li class='{'on' if ai_in(c) else 'off'}'><b class='num'>{c['ai_rank'] or '없음'}</b><span>{esc(c['name'])}</span></li>" for c in right)
+    rt = "".join(f"<li class='{'on' if ai_in(c) else 'off'}'>{f"<a href='{esc(gr_link(c))}'>" if ai_in(c) else ''}<b class='num'>{c['ai_rank'] or '없음'}</b><span>{esc(c['name'])}</span>{'</a>' if ai_in(c) else ''}</li>" for c in right)
     return (f"<div class='slope'><div class='sb'><div><p class='sh'>실제로 많이 딴 순위</p><ol>{left}</ol></div>"
             f"<svg viewBox='0 0 100 {len(top) * 2}' preserveAspectRatio='none' style='--n:{len(top)}' aria-hidden='true'>{lines}</svg>"
-            f"<div><p class='sh'>AI 답변 속 순위</p><ul aria-hidden='true'>{rt}</ul></div></div>"
-            f"<p class='sl'><i class='on'></i>AI 답변에 나옴<i class='off'></i>나오지 않음</p></div>")
+            f"<div><p class='sh'>AI 답변 속 순위</p><ul aria-label='AI 답변 속 순위, 누르면 GenRank.com 원본'>{rt}</ul></div></div>"
+            f"<p class='sl'><i class='on'></i>AI 답변에 나옴<i class='off'></i>나오지 않음</p><p class='srcl'>{source(data, question_of(age))}</p></div>")
 
 
 def verdict(data, age, r):
@@ -357,7 +375,9 @@ def verdict(data, age, r):
         c = r["missed"][0]
         tail = f"{QNAME[question_of(age)]}의 AI 답변에는 없습니다"
         miss = (f"<p class='missed'><a href='cert/{esc(c['code'])}.html'>{esc(c['name'])}</a>{josa(c['name'], '은', '는')} "
-                f"{who(age)} 취득 {r['rank'][c['name']]}위(<span class='num'>{recv(c, age):,}</span>명)이지만 {tail}.</p>")
+                f"{who(age)} 취득 {r['rank'][c['name']]}위(<span class='num'>{recv(c, age):,}</span>명)이지만 {tail}.</p>"
+                f"<div class='next'><button class='btn save' data-code='{esc(c['code'])}' aria-pressed='false'>보관함에 넣기</button>"
+                f"<a class='btn ghost' href='cert/{esc(c['code'])}.html'>취득자·시험 일정 보기</a></div>")
     return (f"<div class='score'><p class='big num'>{hit}<small>/{n}</small></p>"
             f"<p class='say'>{people(age)} 가장 많이 딴 자격증 {n}개 중 {hit}개가 AI 답변에 나왔습니다.</p></div>{miss}")
 
@@ -367,11 +387,11 @@ def compare(data, age, r):
     out = ""
     if r["missed"]:
         out += (f"<section class='box'><h2>{'또래는' if age != ALL else '사람들은'} 많이 땄는데 AI는 말하지 않은 자격증</h2>"
-                f"<p class='rule'>{who(age)} 취득 {PEER_TOP}위 안, {QNAME[question_of(age)]}의 최근 4주 AI 답변에 없음</p>"
+                f"<p class='rule'>{who(age)} 취득 {PEER_TOP}위 안, {QNAME[question_of(age)]}의 최근 4주 AI 답변에 없음<br>{source(data, question_of(age))}</p>"
                 f"<ul class='picks'>{pick_list(r['missed'], age, total, r, 'real')}</ul></section>")
     if r["ai_only"]:
         out += (f"<section class='box'><h2>AI는 말했는데 {'또래는' if age != ALL else '사람들은'} 덜 딴 자격증</h2>"
-                f"<p class='rule'>{QNAME[question_of(age)]}의 AI 답변에 나왔지만 {who(age)} 취득은 {PEER_TOP}위 밖</p>"
+                f"<p class='rule'>{QNAME[question_of(age)]}의 AI 답변에 나왔지만 {who(age)} 취득은 {PEER_TOP}위 밖<br>{source(data, question_of(age))}</p>"
                 f"<ul class='picks'>{pick_list(r['ai_only'], age, total, r, 'ai')}</ul></section>")
     return f"<div class='duo'>{out}</div>" if out else ""
 
@@ -393,11 +413,11 @@ def panel(data, age, r, base, hidden):
     wrap = lambda x, cls="": f"<div class='panel {cls}' data-age='{esc(age)}'{' hidden' if hidden else ''}>{x}</div>"
     listing = (f"<section class='sec listsec'><div class='sechead'><div><h2>{people(age)} 많이 딴 자격증 {len(rows)}개</h2>"
                f"<p class='rule'>지금까지 {data['stat_year']}년 통계를 모은 국가자격 {counted(data)}개 종목 기준</p></div>{toolbar()}</div>"
-               f"<p class='key'><span><i class='real'></i>실제 취득 순위</span><span><i class='ai'></i>AI 언급 순위({QNAME[question_of(age)]}, AI 6곳 합산)</span><span>왼쪽일수록 높은 순위</span></p>"
+               f"<p class='key'><span><i class='real'></i>실제 취득 순위</span><span><i class='ai'></i>AI 언급 순위({QNAME[question_of(age)]}, AI 6곳 합산)</span><span>왼쪽일수록 높은 순위</span><span>{source(data, question_of(age))}</span></p>"
                f"<ol class='grid' data-show='{SHOW}'>{cards or '<li class=empty>이 나이대 취득 통계가 부족합니다.</li>'}</ol>"
                f"<p class='empty nohit' hidden>찾는 자격증이 이 나이대 목록에 없습니다. 이름 일부나 등급(기사, 기능사)으로 다시 찾아보세요.</p>{more}</section>")
     return (wrap(verdict(data, age, r), "psay"), wrap(slope(data, age, r) if r["top"] else "", "pslope"),
-            wrap(compare(data, age, r), "pduo"), wrap(listing))
+            wrap(compare(data, age, r), "pduo"), wrap(listing, "plist"))
 
 
 def counted(data):
@@ -444,7 +464,7 @@ def sheet_table(data, results, ai_tables):
         r = results[age]
         marks = bubbles(r["top"]) if r["top"] else "<span class='none'>자료 부족</span>"
         pt = f"{len(r['hits'])}<small>/{len(r['top'])}</small>" if r["top"] else "–"
-        lines += (f"<li><a href='?age={esc(age)}' data-age='{esc(age)}'><span class='lab num'>{esc(age)}</span>"
+        lines += (f"<li><a href='{age_page(age)}' data-age='{esc(age)}'><span class='lab num'>{esc(age)}</span>"
                   f"{marks}<span class='pt num'>{pt}</span></a></li>")
     scored = [(len(results[a]["hits"]) / len(results[a]["top"]), a) for a in data["age_groups"]
               if len(results[a]["top"]) >= PEER_TOP]
@@ -474,7 +494,7 @@ def ai_table(data, age, r):
                   f"<span class='pt num'>{sum(on)}<small>/{len(on)}</small></span></a></li>")
     return (f"<h3 class='aih'>{people(age)} 많이 딴 자격증, 내가 쓰는 AI는 몇 개나 말했을까</h3>"
             f"<ol class='omr ais box'>{lines}</ol>"
-            f"<p class='rule'>{QNAME[q]}에 AI마다 최근 4주 동안 {sum(max(x['trials'].values()) for x in data['asked'] if q in (x['slug'], 'both'))}번 답한 결과라 한두 번의 답으로도 숫자가 바뀔 수 있습니다. 줄을 누르면 첫 화면이 그 AI의 답변으로 바뀝니다.</p>")
+            f"<p class='rule'>{QNAME[q]}에 AI마다 최근 4주 동안 {sum(max(x['trials'].values()) for x in data['asked'] if q in (x['slug'], 'both'))}번 답한 결과라 한두 번의 답으로도 숫자가 바뀔 수 있습니다. 줄을 누르면 첫 화면이 그 AI의 답변으로 바뀝니다. {source(data, q)}</p>")
 
 
 def asked(data):
@@ -482,7 +502,7 @@ def asked(data):
     for q in data["asked"]:
         got = sorted(data["answers"][(q["slug"], "all")].items(), key=lambda x: x[1][0])[:5]
         label = {tidy(c["name"]): c["name"] for c in data["certs"]}
-        items += f"<li><b>{esc(q['text'])}</b><small>많이 나온 답: {esc(', '.join(label.get(n, n) for n, _ in got))}</small></li>"
+        items += f"<li><a href='{q_link(q['slug'])}'><b>{esc(q['text'])}</b></a><small>많이 나온 답: {esc(', '.join(label.get(n, n) for n, _ in got))}</small></li>"
     return (f"<section class='sec asked'><div><h2>AI에게 던진 질문</h2>"
             f"<p class='rule'>GenRank.com이 매주 AI 6곳에 묻는 질문입니다. 이 분야에는 코딩 언어를 묻는 질문도 있지만 자격증과 상관없어 비교에서 뺐습니다.</p></div>"
             f"<ul class='qlist'>{items}</ul></section>")
@@ -507,24 +527,30 @@ def method(data):
             + (f" {'·'.join(data['age_out'])}는 {MIN_N}명 이상 딴 자격증이 없어 나이대에서 뺐습니다." if data["age_out"] else "") + "</dd></div></dl></section>")
 
 
-def home(data):
+def home(data, only=None):
     base = baselines(data)
     ages = [ALL] + data["age_groups"]
     views = {age: view(data, age) for age in ages}
     results = {age: analyse(views[age], age) for age in ages}
     default = "20대" if "20대" in data["age_groups"] and results["20대"]["top"] else ALL
-    parts = [panel(views[age], age, results[age], base, age != default) for age in ages]
-    ais = "".join(f"<div class='panel' data-age='{esc(a)}'{'' if a == default else ' hidden'}>{ai_table(data, a, results[a])}</div>" for a in ages)
+    default = only or default
+    path = age_page(only) if only else "index.html"
+    parts = [panel(views[default], default, results[default], base, False)]
+    ais = f"<div class='panel pais' data-age='{esc(default)}'>{ai_table(data, default, results[default])}</div>"
     say, chart, duo, listing = ("".join(p[k] for p in parts) for k in range(4))
     #순서: 비교 결과(첫 화면) → 두 갈래 비교 → 나이대별 → 맞춤 찾기 → 주간 변화 → 전체 목록 → 질문 → 기준
-    body = (f"<section class='hero'><div class='hl'><h1>AI가 주목한 자격증,<br>사람들은 실제로 무엇을 땄을까?</h1>"
-            f"{tabs(data, results, default)}{picks_bar(data)}{say}</div><div class='hr'>{chart}</div>{when_note(data)}</section>"
-            f"<div class='dday' id='dday' hidden></div>{duo}{sheet_table(data, results, ais)}{situation(data)}{weekly(data)}"
+    body = (f"<div class='dday' id='dday' hidden></div><section class='hero'><div class='hl'><h1>AI가 주목한 자격증,<br>사람들은 실제로 무엇을 땄을까?</h1>"
+            f"<p class='lead'>원서 접수 전에, AI가 알려 준 자격증을 내 또래도 많이 땄는지 확인하세요.</p>"
+            f"<p class='srcl'>출처: <a href='{GENRANK_PAGE}'>GenRank.com 학습 분야</a> {week_of(data)} · 한국산업인력공단 {esc(data['stat_year'])}년 통계</p>"
+            f"{tabs(data, results, default)}{picks_bar(data)}{say}</div><div class='hr'>{chart}</div></section>{duo}{sheet_table(data, results, ais)}{situation(data)}{weekly(data)}"
             f"<div id='list'>{listing}</div>{unlinked(data)}{asked(data)}{method(data)}")
     r = results[default]
     desc = (f"AI 답변에 자주 등장한 자격증과 실제 취득 순위를 {span(data)} 나이대별로 비교합니다. "
             f"{who(default)} 취득 상위 {len(r['top'])}개 중 {len(r['hits'])}개가 AI 답변에 나왔습니다.")
-    return page(f"{TITLE} · AI가 주목한 자격증, 사람들은 실제로 무엇을 땄을까", desc, "index.html", body, data, "index.html")
+    title = f"{who(only)} 자격증 취득 순위와 AI 언급 비교 · {TITLE}" if only else f"{TITLE} · AI가 주목한 자격증, 사람들은 실제로 무엇을 땄을까"
+    if only:
+        body = re.sub(r"href='(cert|age)/", r"href='../\1/", body)
+    return page(title, desc, path, body, data, "" if only else "index.html")
 
 
 #내 상황·주간 변화 관련
@@ -582,7 +608,7 @@ def weekly(data):
         return ""
     day = lambda w: f"{int(w[5:7])}월 {int(w[8:])}일"
     return (f"<section class='sec' id='moves'><h2>AI 언급 순위가 바뀐 자격증</h2>"
-            f"<p class='rule'>{day(a)} 주와 {day(b)} 주의 GenRank.com 학습 분야 전체 순위를 비교했습니다. 한 번이라도 50위 안에 든 자격증만 보여 주고, 측정 방법이 바뀌기 전 주는 뺐습니다.</p>"
+            f"<p class='rule'>{day(a)} 주와 {day(b)} 주의 GenRank.com 학습 분야 전체 순위를 비교했습니다. 한 번이라도 50위 안에 든 자격증만 보여 주고, 측정 방법이 바뀌기 전 주는 뺐습니다. <a class='srcq' href='{GENRANK_PAGE}'>출처: GenRank.com 학습 분야</a>, {week_of(data)}</p>"
             f"<div class='wl box'><div><h3>순위 오름</h3><ul>{rows(ups)}</ul></div><div><h3>순위 내림</h3><ul>{rows(downs)}</ul></div></div></section>")
 
 
@@ -709,7 +735,7 @@ def ai_block(data, c):
         got = data["answers"][(q["slug"], "all")].get(n)
         cells = "".join(f"<li class='{'on' if k else ''}'><span>{name}</span><b class='num'>{k}<small>/{q['trials'][key]}</small></b></li>"
                         for key, name, _ in AIS for k in [data["answers"].get((q["slug"], key), {}).get(n, (0, 0))[1]])
-        rows += (f"<div><h3>{esc(q['text'])}</h3><p class='rule'>{f'AI 언급 {got[0]}위' if got else '최근 4주 답변에 나오지 않음'}</p>"
+        rows += (f"<div><h3>{esc(q['text'])}</h3><p class='rule'>{f'AI 언급 {got[0]}위' if got else '최근 4주 답변에 나오지 않음'}<br>{source(data, q['slug'])}</p>"
                  + (f"<ul class='said'>{cells}</ul>" if got else "") + "</div>")
     return (f"<section class='box wide'><h2>어떤 AI가 얼마나 말했나</h2>"
             f"<p class='rule'>{int(data['asked'][0]['from'][5:7])}월 {int(data['asked'][0]['from'][8:])}일 주부터 4주 동안 답변에 나온 횟수입니다.</p><div class='two'>{rows}</div></section>")
@@ -819,6 +845,13 @@ def index_json(data, ranks):
         out[c["code"]] = {"name": c["name"], "recv": recv(c, "20대"), "ai": c["ai_rank"], "schedule": clean_rounds(c["schedule"]),
                           "group": group_of(c), "field": field_of(c), "grade": grade(c["name"]),
                           "ages": ages}
+    #다시 온 사람에게 보여 줄 이번 주 변화 (GenRank.com 분야 전체 순위)
+    weeks = data["moves"]["weeks"][-2:]
+    trend = {tidy(n): t for n, t in data["moves"]["trend"].items()}
+    for c in data["certs"]:
+        if c["code"] in out:
+            t = trend.get(tidy(c["name"]), {})
+            out[c["code"]].update(src=gr_link(c), was=t.get(weeks[0]), now=t.get(weeks[-1]))
     return out
 
 
@@ -847,6 +880,7 @@ def main():
         shutil.rmtree(OUT)
     os.makedirs(f"{OUT}/cert")
     os.makedirs(f"{OUT}/og")
+    os.makedirs(f"{OUT}/age")
     for name in ("style.css", "app.js", "og.png"):
         shutil.copy(f"static/{name}", f"{OUT}/{name}")
     ranks = {age: ranking(data, age)[1] for age in [ALL] + data["age_groups"]}
@@ -855,6 +889,8 @@ def main():
         if c["code"] and og_image(data, c, ranks):
             OG.add(c["code"])
     pages = {"index.html": home(data), "saved.html": saved(data), "compare.html": compare_page(data)}
+    for age in [ALL] + data["age_groups"]:
+        pages[age_page(age)] = home(data, age)
     for c in data["certs"]:
         if c["code"]:
             pages[f"cert/{c['code']}.html"] = detail(data, c, ranks)

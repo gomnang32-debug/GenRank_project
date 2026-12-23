@@ -1,6 +1,6 @@
 (function () {
   //위치 관련
-  var root = location.pathname.indexOf('/cert/') >= 0 ? '../' : '';
+  var root = /\/(cert|age)\//.test(location.pathname) ? '../' : '';
   var KEY = 'cert-radar-saved', AGEKEY = 'cert-radar-age', VIEWKEY = 'cert-radar-view', THEMEKEY = 'cert-radar-theme';
 
   //저장 관련 (브라우저 저장소가 막혀 있어도 화면은 동작)
@@ -57,7 +57,7 @@
     var saved = getSaved(), i = saved.indexOf(b.dataset.code);
     if (i >= 0) saved.splice(i, 1); else saved.push(b.dataset.code);
     if (!put(KEY, JSON.stringify(saved))) { toast('이 브라우저에서는 보관할 수 없습니다.'); return; }
-    paint();
+    paint(); showDday();
     if (!document.getElementById('savedList')) toast(i >= 0 ? '보관함에서 뺐습니다.' : '보관함에 담았습니다.');
     if (document.getElementById('savedList')) showSaved();
   });
@@ -67,7 +67,7 @@
   function askOf(age) { return age === '전체' ? 'both' : parseInt(age, 10) >= 40 ? 'learning-best-general-2' : 'learning-best-general'; }
   function askName(q) { return q === 'both' ? '두 질문' : q === 'learning-best-general' ? '직장인 질문' : '중장년 질문'; }
   function safe(t) { return String(t).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
-  function link(c) { return "<a href='cert/" + safe(c.code) + ".html'>"; }
+  function link(c) { return "<a href='" + root + "cert/" + safe(c.code) + ".html'>"; }
   function recast() {
     if (!aiSel) return;
     var age = curAge(), q = askSel.value, ai = aiSel.value, mine = ++turn;
@@ -79,14 +79,16 @@
     });
     function reset() { spots.forEach(function (p, i) { p.innerHTML = base[['psay', 'pslope', 'pduo'][i] + age]; }); }
     if (ai === 'all' && q === askOf(age)) { reset(); return; }
+    var slow = setTimeout(function () { toast('답변을 불러오는 중입니다.'); }, 400);
     loadCerts(function (all) {
       loadAnswers(function (got) {
+        clearTimeout(slow);
         if (mine !== turn) return;
         if (!all || !got) {
           aiSel.value = 'all'; askSel.value = askOf(age); reset();
           toast('AI별 답변을 불러오지 못했습니다. 잠시 뒤 다시 골라 주세요.'); return;
         }
-        draw(spots, age, q, ai, all, got[q + '|' + ai] || []);
+        draw(spots, age, q, ai, all, got[q + '|' + ai] || []); paint();
       });
     });
   }
@@ -94,7 +96,7 @@
     var rank = {}; list.forEach(function (x) { rank[x[0]] = x[2]; });
     var rows = Object.keys(all).map(function (code) {
       var a = (all[code].ages || {})[age] || {};
-      return { code: code, name: all[code].name, n: a.n || 0, real: a.rank, ai: rank[code] || null };
+      return { code: code, src: all[code].src, name: all[code].name, n: a.n || 0, real: a.rank, ai: rank[code] || null };
     }).filter(function (c) { return c.real; }).sort(function (a, b) { return a.real - b.real; });
     var top = rows.slice(0, 10), hit = top.filter(function (c) { return c.ai; }), miss = top.filter(function (c) { return !c.ai; });
     var only = rows.slice(10).filter(function (c) { return c.ai; }).sort(function (a, b) { return a.ai - b.ai; });
@@ -102,7 +104,9 @@
     var says = "<div class='score'><p class='big num'>" + hit.length + '<small>/' + top.length + "</small></p><p class='say'>" +
       we + ' 가장 많이 딴 자격증 ' + top.length + '개 중 ' + hit.length + '개가 ' + by + ' 답변에 나왔습니다.</p></div>';
     if (miss[0]) says += "<p class='missed'>" + link(miss[0]) + safe(miss[0].name) + '</a>' + (iga(miss[0].name).slice(-1) === '이' ? '은 ' : '는 ') + age + ' 취득 ' + miss[0].real +
-      "위(<span class='num'>" + miss[0].n.toLocaleString() + '</span>명)이지만 ' + askName(q) + '의 ' + by + ' 답변에는 없습니다.</p>';
+      "위(<span class='num'>" + miss[0].n.toLocaleString() + '</span>명)이지만 ' + askName(q) + '의 ' + by + ' 답변에는 없습니다.</p>' +
+      "<div class='next'><button class='btn save' data-code='" + safe(miss[0].code) + "'>보관함에 넣기</button><a class='btn ghost' href='" + root + 'cert/' + safe(miss[0].code) + ".html'>취득자·시험 일정 보기</a></div>";
+    var from = "<a class='srcq' href='https://www.genrank.com/ko-kr/" + (q === 'both' ? 'c/activities-learning' : 'q/' + q) + "'>출처: GenRank.com " + askName(q) + '</a>, ' + safe(document.body.dataset.week);
     spots[0].innerHTML = says;
     var right = top.slice().sort(function (a, b) { return (a.ai || 999) - (b.ai || 999) || a.real - b.real; });
     var cls = function (c) { return c.ai ? 'on' : 'off'; };
@@ -112,9 +116,9 @@
     spots[1].innerHTML = "<div class='slope'><div class='sb'><div><p class='sh'>실제로 많이 딴 순위</p><ol>" + top.map(function (c, i) {
       return "<li class='" + cls(c) + "'>" + link(c) + "<b class='num'>" + (i + 1) + '</b><span>' + safe(c.name) + "</span></a><span class='sr'>" + by + ' 언급 ' + (c.ai ? c.ai + '위' : '없음') + '</span></li>';
     }).join('') + "</ol></div><svg viewBox='0 0 100 " + top.length * 2 + "' preserveAspectRatio='none' style='--n:" + top.length + "' aria-hidden='true'>" + lines +
-      "</svg><div><p class='sh'>" + by + " 답변 속 순위</p><ul aria-hidden='true'>" + right.map(function (c) {
-        return "<li class='" + cls(c) + "'><b class='num'>" + (c.ai || '없음') + '</b><span>' + safe(c.name) + '</span></li>';
-      }).join('') + "</ul></div></div><p class='sl'><i class='on'></i>" + by + " 답변에 나옴<i class='off'></i>나오지 않음</p></div>";
+      "</svg><div><p class='sh'>" + by + " 답변 속 순위</p><ul>" + right.map(function (c) {
+        return "<li class='" + cls(c) + "'>" + (c.ai ? "<a href='" + safe(c.src) + "'>" : '') + "<b class='num'>" + (c.ai || '없음') + '</b><span>' + safe(c.name) + '</span>' + (c.ai ? '</a>' : '') + '</li>';
+      }).join('') + "</ul></div></div><p class='sl'><i class='on'></i>" + by + " 답변에 나옴<i class='off'></i>나오지 않음</p><p class='srcl'>" + from + '</p></div>';
     function picks(xs, main) {
       return "<ul class='picks'>" + xs.slice(0, 3).map(function (c) {
         var real = "<span class='pr" + (main === 'real' ? ' main' : '') + "'><small>실제 취득</small><b class='num'>" + c.real + '위</b></span>';
@@ -123,13 +127,13 @@
       }).join('') + '</ul></section>';
     }
     var out = '', neun = by === 'AI' || by === 'ChatGPT' || by === 'Claude' || by === 'Gemini' || /개요$/.test(by) ? '는' : '은';
-    if (miss.length) out += "<section class='box'><h2>" + peer + ' 많이 땄는데 ' + by + neun + " 말하지 않은 자격증</h2><p class='rule'>" + age + ' 취득 10위 안, ' + askName(q) + '의 최근 4주 답변에 없음</p>' + picks(miss, 'real');
-    if (only.length) out += "<section class='box'><h2>" + by + neun + ' 말했는데 ' + peer + " 덜 딴 자격증</h2><p class='rule'>" + askName(q) + '의 답변에 나왔지만 ' + age + ' 취득은 10위 밖</p>' + picks(only, 'ai');
+    if (miss.length) out += "<section class='box'><h2>" + peer + ' 많이 땄는데 ' + by + neun + " 말하지 않은 자격증</h2><p class='rule'>" + age + ' 취득 10위 안, ' + askName(q) + '의 최근 4주 답변에 없음<br>' + from + '</p>' + picks(miss, 'real');
+    if (only.length) out += "<section class='box'><h2>" + by + neun + ' 말했는데 ' + peer + " 덜 딴 자격증</h2><p class='rule'>" + askName(q) + '의 답변에 나왔지만 ' + age + ' 취득은 10위 밖<br>' + from + '</p>' + picks(only, 'ai');
     spots[2].innerHTML = out ? "<div class='duo'>" + out + '</div>' : '';
   }
   function loadAnswers(done) {
     if (answers) return done(answers);
-    fetch('answers.json?v=' + (document.body.dataset.ver || '')).then(function (r) { if (!r.ok) throw r; return r.json(); })
+    fetch(root + 'answers.json?v=' + (document.body.dataset.ver || '')).then(function (r) { if (!r.ok) throw r; return r.json(); })
       .then(function (j) { answers = j; }).catch(function () {}).then(function () { done(answers); });
   }
   if (aiSel) {
@@ -137,11 +141,12 @@
     if (wantAi && document.querySelector('#ai option[value="' + CSS.escape(wantAi) + '"]')) aiSel.value = wantAi;
     aiSel.addEventListener('change', function () { keepAi(); recast(); });
     askSel.addEventListener('change', recast);
-    document.querySelectorAll('.ais a').forEach(function (a) {
-      a.addEventListener('click', function (e) {
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('.ais a');
+      if (a) {
         e.preventDefault(); aiSel.value = a.dataset.ai; askSel.value = askOf(curAge()); keepAi(); recast();
         window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
+      }
     });
   }
   function keepAi() {  //고른 AI를 주소에 남겨 그대로 공유할 수 있게
@@ -152,20 +157,46 @@
 
   //나이대 탭 (주소 ?age= → 지난 선택 → 기본값 순)
   var radios = document.querySelectorAll('.tabs input[name=age]');
+  //다른 나이대는 고를 때 그 나이대 쪽에서 가져옴 (첫 화면을 가볍게)
+  var onAge = /\/age\//.test(location.pathname), asking = null;
+  function ageFile(age) { return root + 'age/' + (age === '전체' ? 'all' : parseInt(age, 10)) + '.html'; }
+  function bring(age, done) {
+    if (document.querySelector('.psay[data-age="' + age + '"]')) return done(true);
+    var slow = setTimeout(function () { toast(age + ' 자료를 불러오는 중입니다.'); }, 400);
+    fetch(ageFile(age) + '?v=' + (document.body.dataset.ver || '')).then(function (x) { if (!x.ok) throw x; return x.text(); }).then(function (t) {
+      new DOMParser().parseFromString(t, 'text/html').querySelectorAll('.panel').forEach(function (p) {
+        p.hidden = true;
+        p.querySelectorAll('a[href^="../"]').forEach(function (a) { a.setAttribute('href', root + a.getAttribute('href').slice(3)); });
+        var kind = p.classList[1], same = document.querySelectorAll('.' + kind);
+        same[same.length - 1].after(document.importNode(p, true));
+      });
+      return true;
+    }).catch(function () { return false; }).then(function (ok) { clearTimeout(slow); done(ok); });
+  }
   function choose(age, push) {
     var r = document.querySelector('.tabs input[value="' + age + '"]');
     if (!r || r.disabled) return false;
-    r.checked = true;
+    r.checked = true; asking = age;
+    bring(age, function (ok) {
+      if (asking !== age) return;
+      if (ok) { show(age, push); return; }
+      toast('이 나이대 자료를 불러오지 못했습니다. 잠시 뒤 다시 골라 주세요.');
+      var now = document.querySelector('.psay:not([hidden])').dataset.age;
+      document.querySelector('.tabs input[value="' + now + '"]').checked = true;
+    });
+    return true;
+  }
+  function show(age, push) {
     document.querySelectorAll('.panel').forEach(function (p) { p.hidden = p.dataset.age !== age; });
     document.querySelectorAll('.omr a[data-age]').forEach(function (a) { a.classList.toggle('cur', a.dataset.age === age); });
     if (askSel) askSel.value = askOf(age);
     recast();
     put(AGEKEY, age);
     if (push !== false && history.replaceState) {
-      var u = new URL(location.href); u.searchParams.set('age', age); history.replaceState(null, '', u);
+      var u = new URL(onAge ? ageFile(age) : location.href, location.href); if (!onAge) u.searchParams.set('age', age); history.replaceState(null, '', u);
     }
+    view(get(VIEWKEY, 'cards')); paint();
     apply(); if (ready) situ();
-    return true;
   }
 
   //검색·정렬·더 보기 (보이는 나이대 칸에만 적용)
@@ -198,10 +229,12 @@
       more.textContent = open ? '접기' : '나머지 ' + more.dataset.n + '개 더 보기';
     }
   }
-  document.querySelectorAll('.q').forEach(function (x) { x.addEventListener('input', apply); });
-  document.querySelectorAll('.sort').forEach(function (x) { x.addEventListener('change', apply); });
-  document.querySelectorAll('.more').forEach(function (b) {
-    b.addEventListener('click', function () { open = !open; apply(); });
+  document.addEventListener('input', function (e) { if (e.target.matches('.q')) apply(); });
+  document.addEventListener('change', function (e) { if (e.target.matches('.sort')) apply(); });
+  document.addEventListener('click', function (e) {
+    var v = e.target.closest('.views button');
+    if (v) view(v.dataset.view);
+    if (e.target.closest('.more')) { open = !open; apply(); }
   });
 
   //카드·목록 보기
@@ -210,12 +243,11 @@
     document.querySelectorAll('.views button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.view === v); });
     put(VIEWKEY, v);
   }
-  document.querySelectorAll('.views button').forEach(function (b) { b.addEventListener('click', function () { view(b.dataset.view); }); });
   view(get(VIEWKEY, 'cards'));
 
   if (radios.length) {
     radios.forEach(function (r) { r.addEventListener('change', function () { choose(r.value); }); });
-    var want = new URLSearchParams(location.search).get('age'), last = get(AGEKEY, null);
+    var want = onAge ? document.querySelector('.tabs input:checked').value : new URLSearchParams(location.search).get('age'), last = get(AGEKEY, null);
     if (!(want && choose(want, false)) && !(last && choose(last, false))) {
       var on = document.querySelector('.tabs input:checked'); if (on) choose(on.value, false);
     }
@@ -295,18 +327,21 @@
 
   function showDday() {
     var box = document.getElementById('dday'), saved = getSaved();
-    if (!box || !saved.length) return;
+    if (!box) return;
+    if (!saved.length) { box.hidden = true; return; }
     loadCerts(function (all) {
       if (!all) return;
-      var soon = saved.map(function (code) { var c = all[code]; return c && { code: code, c: c, s: nextRound(c) }; })
-        .filter(function (x) { return x && x.s; })
-        .sort(function (a, b) { return a.s.recv_start.localeCompare(b.s.recv_start); })[0];
-      if (!soon) return;
+      var mine = saved.map(function (code) { return all[code] && { code: code, c: all[code], s: nextRound(all[code]) }; }).filter(Boolean);
+      if (!mine.length) return;
+      var soon = mine.filter(function (x) { return x.s; }).sort(function (a, b) { return a.s.recv_start.localeCompare(b.s.recv_start); })[0];
+      var moved = mine.filter(function (x) { return x.c.was && x.c.now && x.c.was !== x.c.now; })
+        .sort(function (a, b) { return Math.abs(b.c.was - b.c.now) - Math.abs(a.c.was - a.c.now); })[0];
       box.innerHTML = '';
-      var b = document.createElement('b'); b.textContent = label(soon.s);
-      var a = document.createElement('a'); a.href = 'cert/' + soon.code + '.html';
-      a.textContent = soon.c.name + ' 원서접수 ' + soon.s.recv_start;
-      box.append(b, a); box.hidden = false;
+      var line = soon ? soon.c.name + ' 원서접수 ' + label(soon.s) + ' (' + soon.s.recv_start + ')'
+        : moved ? moved.c.name + ' AI 언급, 지난주 ' + moved.c.was + '위에서 이번 주 ' + moved.c.now + '위'
+        : '이번 주에는 순위가 바뀐 자격증이 없습니다.';
+      var a = el('a', null, '보관함 보기'); a.href = root + 'saved.html';
+      box.append(el('b', null, '보관한 자격증 ' + mine.length + '개'), el('span', null, line), a); box.hidden = false;
     });
   }
 
@@ -325,7 +360,7 @@
         var top = el('div', 'ctop'), rk = el('span', 'rk num', s ? label(s) : '일정 확인 필요');
         var btn = el('button', 'save'); btn.dataset.code = code; btn.setAttribute('aria-label', c.name + ' 보관함에서 빼기');
         top.append(rk, btn);
-        var a = el('a', 'cname', c.name); a.href = 'cert/' + code + '.html';
+        var a = el('a', 'cname', c.name); a.href = root + 'cert/' + code + '.html';
         var when = el('p', 'bigcap', s ? '원서접수 ' + s.recv_start + ' ~ ' + (s.recv_end || '') : '다음 접수일은 큐넷에서 확인하세요.');
         var foot = el('p', 'rule', (c.recv ? '20대 취득 ' + c.recv.toLocaleString() + '명 · ' : '') + (c.ai ? 'AI 언급 ' + c.ai + '위' : 'AI 언급 없음'));
         li.append(top, a, when, foot); list.append(li);
@@ -368,7 +403,7 @@
       if (!rows.length) { sum.textContent = '조건에 맞는 자격증이 없습니다. 조건을 하나 풀거나 나이대를 바꿔 보세요.'; return; }
       sum.textContent = '조건에 맞는 자격증 ' + rows.length + '개' + (rows.length > 3 ? ' 가운데 취득자가 많은 3개' : '');
       rows.slice(0, 3).forEach(function (r, i) {
-        var li = el('li'), a = el('a'); a.href = 'cert/' + r.code + '.html';
+        var li = el('li'), a = el('a'); a.href = root + 'cert/' + r.code + '.html';
         var reason;
         if (!r.a.ai) reason = 'AI 답변에는 나오지 않은 자격증입니다.';
         else if (r.a.ai - r.a.rank >= 10) reason = '취득 순위에 비해 AI 언급은 적은 편입니다.';
@@ -435,7 +470,7 @@
     function col(code, all, age, other) {
       var c = all[code], a = c.ages[age] || {}, o = other ? (all[other].ages[age] || {}) : {};
       var s = nextRound(c), d = el('section', 'box ccol');
-      var h = el('a', 'cname', c.name); h.href = 'cert/' + code + '.html';
+      var h = el('a', 'cname', c.name); h.href = root + 'cert/' + code + '.html';
       d.append(el('p', 'kicker', c.field || c.grade), h);
       var big = el('p', 'bignum num', (a.n || 0).toLocaleString()); big.append(el('small', null, '명'));
       if (other && a.n > (o.n || 0)) big.classList.add('win');
