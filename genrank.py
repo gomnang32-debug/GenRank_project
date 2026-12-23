@@ -1,4 +1,6 @@
 import json
+import os
+import re
 import time
 import urllib.parse
 
@@ -39,6 +41,61 @@ def question(key, slug):
             "domains": sorted(domains.items(), key=lambda x: -x[1])[:20]}
 
 
+#답변 원문 관련 (원문은 저장하지 않고, 어떤 자격증을 말했는지와 응시 조건을 적었는지만 남김)
+ANSWERS = "data/answers.json"
+KEEP = 9                                          #몇 주치 답변을 볼지
+ASK = ("learning-best-general", "learning-best-general-2")
+COND = re.compile(r"응시\s*(?:자격|요건|조건|제한)|자격\s*요건|응시가?\s*제한|(?:학력|경력|학과|전공)[^.\n|]{0,25}(?:필요|요건|충족|제한|갖춰|있어야|따져|확인)"
+                  r"|(?:제한|요건)[^.\n]{0,12}(?:경력|학력)")
+
+
+def clean(text):
+    text = re.sub(r"\]\(https?://[^)]*\)", "]", text).replace("\\", "").replace("**", "")
+    return re.split(r"\n\s*\[1\]", text)[0]          #끝에 붙은 출처 목록은 답변이 아님
+
+
+def read_answer(text, names):
+    body, rest, found = clean(text), clean(text), []
+    for n in names:                               #긴 이름부터 찾고 지워서 겹쳐 세지 않음
+        if n in rest:
+            found.append(n)
+            rest = rest.replace(n, "#")
+    hard = [n for n in found if n.endswith("기사")]    #기사와 산업기사만 응시 조건이 있음
+    cond = bool(COND.search(body))
+    line = ""
+    if hard and not cond:                         #조건이 빠진 답변은 근거로 한 줄만 짧게 남김
+        lines = [re.sub(r"\s*\[[\d, ]+\]|^[\s*\-|#\d.]+|[\s|]+$", "", x) for x in body.split("\n") if any(n in x for n in hard)]
+        line = max(lines, key=lambda x: min(len(x), 90))[:90]
+    return {"certs": found, "cond": cond, "line": line}
+
+
+def answers(key, weeks):
+    with open("data/data.json", encoding="utf-8") as f:
+        certs = json.load(f)["certs"]
+    names = sorted({re.sub(r"\(.*\)", "", c["name"]) for c in certs if c.get("code")}, key=lambda n: (-len(n), n))
+    old = []
+    if os.path.exists(ANSWERS):
+        with open(ANSWERS, encoding="utf-8") as f:
+            old = json.load(f)["answers"]
+    weeks = weeks[-KEEP:]
+    out = [a for a in old if a["week"] in weeks]
+    have = {(a["q"], a["week"]) for a in out}
+    for slug in ASK:
+        for w in weeks:
+            if (slug, w) in have:
+                continue
+            try:
+                res = call(key, f"/questions/{slug}/results", week=w)
+            except RuntimeError as e:             #그 주에 재지 않은 질문
+                print(f"  {slug} {w} 건너뜀: {e}")
+                continue
+            for r in res.get("responses") or []:
+                if r.get("response_text"):
+                    out.append({"q": slug, "week": w, "ai": r["model_id"], **read_answer(r["response_text"], names)})
+    save(ANSWERS, {"weeks": weeks, "answers": out})
+    print(f"저장: {ANSWERS} (답변 {len(out)}편)")
+
+
 def main():
     key = need("GENRANK_API_KEY")
     listed = call(key, f"/categories/{CATEGORY}/questions").get("questions") or []
@@ -64,6 +121,7 @@ def main():
     out["versions"] = {w["week_start"]: w.get("methodology_version") for w in past.get("weeks") or []}
     out["trend"] = trend
     save(OUT, out)
+    answers(key, out["weeks"])
     print(f"저장: {OUT} (질문 {len(out['questions'])}개, 지난 순위 {len(out['weeks'])}주)")
 
 
