@@ -250,7 +250,7 @@ def page(title, desc, path, body, data, now, noindex=False, og=None):
 <nav aria-label="메뉴">{side}</nav>
 <button class="theme" type="button" aria-label="어두운 화면 켜기·끄기">{svg('moon')}</button></div></header>
 <main>{body}</main>
-<footer><p>AI 언급 순위 <a href="{GENRANK_PAGE}">GenRank.com</a> {esc(data['week'])} 측정 주</p>
+<footer><p>AI 언급 순위 출처: <a href="{GENRANK_PAGE}">GenRank.com</a> {esc(data['week'])} 측정 주</p>
 <p>실제 취득 한국산업인력공단 국가자격취득자 현황 {esc(data['stat_year'])}년</p></footer>
 <script src="{root}app.js?v={data['ver']}"></script></body></html>"""
 
