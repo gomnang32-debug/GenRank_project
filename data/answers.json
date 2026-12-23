@@ -1,0 +1,1678 @@
+{
+ "weeks": [
+  "2026-10-25",
+  "2026-11-01",
+  "2026-11-08",
+  "2026-11-15",
+  "2026-11-22",
+  "2026-11-29",
+  "2026-12-06",
+  "2026-12-13",
+  "2026-12-20"
+ ],
+ "answers": [
+  {
+   "q": "learning-best-general",
+   "week": "2026-10-25",
+   "ai": "anthropic/claude-haiku-5.5",
+   "certs": [
+    "산업안전기사",
+    "소방설비기사",
+    "정보처리기사",
+    "전기기사"
+   ],
+   "cond": false,
+   "line": "산업안전기사: 중대재해처벌법 강화 등으로 안전 관리 인력 수요가 커지고 있어 제조·건설 업계에서 특히 수요가 많습니다."
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-10-25",
+   "ai": "google/gemini-3.6-flash",
+   "certs": [
+    "산업안전기사",
+    "정보처리기사",
+    "공인중개사",
+    "손해평가사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-10-25",
+   "ai": "openai/gpt-6-luna",
+   "certs": [
+    "산업안전기사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-10-25",
+   "ai": "serpapi/bing-copilot",
+   "certs": [
+    "정보처리기사"
+   ],
+   "cond": false,
+   "line": "정보처리기사 1"
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-10-25",
+   "ai": "serpapi/google-ai-mode",
+   "certs": [
+    "건설안전기사",
+    "산업안전기사",
+    "정보처리기사"
+   ],
+   "cond": false,
+   "line": " [직장인 자격증 추천: 난이도·활용도 기준으로 고르기] — 회계/세무, 전산회계, 전산세무, 중~상, 높음, 재무/회계, 경영지원, 스타트업 실무. IT/전산,"
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-10-25",
+   "ai": "serpapi/naver-ai-mode",
+   "certs": [
+    "정보처리기사",
+    "전기기사"
+   ],
+   "cond": false,
+   "line": "현재 직무의 전문성을 높이려면 전기기사·PMP, 데이터 역량은 SQLD·ADsP, 사무 실무는 컴퓨터활용능력·전산회계가 유용해요. 이직이나 전직이 목표라면 희망 "
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-10-25",
+   "ai": "serpapi/naver-ai-overview",
+   "certs": [],
+   "cond": false,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-11-01",
+   "ai": "anthropic/claude-haiku-5.5",
+   "certs": [
+    "산업안전기사",
+    "정보처리기사",
+    "전기기사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-11-01",
+   "ai": "google/gemini-3.6-flash",
+   "certs": [
+    "산업안전기사",
+    "손해평가사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-11-01",
+   "ai": "openai/gpt-6-luna",
+   "certs": [
+    "산업안전기사",
+    "소방설비기사",
+    "전기기사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-11-01",
+   "ai": "serpapi/bing-copilot",
+   "certs": [],
+   "cond": false,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-11-01",
+   "ai": "serpapi/google-ai-mode",
+   "certs": [
+    "위험물산업기사",
+    "건설안전기사",
+    "산업안전기사",
+    "소방설비기사",
+    "정보처리기사",
+    "공인중개사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-11-01",
+   "ai": "serpapi/google-ai-overview",
+   "certs": [
+    "건설안전기사",
+    "산업안전기사",
+    "정보처리기사",
+    "공인중개사",
+    "전기기사"
+   ],
+   "cond": false,
+   "line": "산업안전기사 / 건설안전기사:"
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-11-01",
+   "ai": "serpapi/naver-ai-mode",
+   "certs": [
+    "공조냉동기계기능사",
+    "에너지관리기능사",
+    "산업안전기사",
+    "승강기기능사",
+    "전기산업기사",
+    "정보처리기사",
+    "산림기능사",
+    "전기기능사",
+    "전기기사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-11-01",
+   "ai": "serpapi/naver-ai-overview",
+   "certs": [
+    "산업안전기사",
+    "정보처리기사",
+    "전기기사"
+   ],
+   "cond": false,
+   "line": "IT/데이터 | 정보처리기사, ADsP, SQLD | IT, 기획, 마케팅 | 데이터 및 IT 분야의 전문 지식 검증"
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-11-08",
+   "ai": "anthropic/claude-haiku-5.5",
+   "certs": [
+    "산업안전기사",
+    "정보처리기사",
+    "전기기사"
+   ],
+   "cond": false,
+   "line": "정보처리기사: 전공과 무관하게 시스템 설계부터 데이터베이스 운영까지 IT 지식을 공인받을 수 있어 기술 면접의 기준으로도 쓰입니다."
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-11-08",
+   "ai": "google/gemini-3.6-flash",
+   "certs": [
+    "산업안전기사",
+    "정보처리기사",
+    "전기기사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-11-08",
+   "ai": "openai/gpt-6-luna",
+   "certs": [
+    "산업안전기사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-11-08",
+   "ai": "serpapi/bing-copilot",
+   "certs": [],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-11-08",
+   "ai": "serpapi/google-ai-mode",
+   "certs": [
+    "건설안전기사",
+    "산업안전기사",
+    "정보처리기사"
+   ],
+   "cond": false,
+   "line": "정보처리기사 | ★★★★☆ | IT, 개발, 공공기관 및 대기업"
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-11-08",
+   "ai": "serpapi/google-ai-overview",
+   "certs": [
+    "산업안전기사",
+    "전기기사"
+   ],
+   "cond": false,
+   "line": "(전기기사, 산업안전기사 등): 제조, 건설, 플랜트, 시설 관리 분야에서 법정 선임 기준이 되는 1티어 자격증으로, 이직 시장에서 수요가 매우 탄탄합니다."
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-11-08",
+   "ai": "serpapi/naver-ai-mode",
+   "certs": [
+    "공조냉동기계기능사",
+    "에너지관리기능사",
+    "산업안전기사",
+    "승강기기능사",
+    "전기산업기사",
+    "산림기능사",
+    "전기기능사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-11-08",
+   "ai": "serpapi/naver-ai-overview",
+   "certs": [
+    "산업안전기사",
+    "공인중개사",
+    "전기기사"
+   ],
+   "cond": false,
+   "line": "전문 기술 및 안전 분야: 전기기사나 산업안전기사는 해당 분야의 전문성을 인정받아 커리어 확장이나 안전 관리 업무에 직접적으로 기여할 수 있습니다."
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-11-15",
+   "ai": "anthropic/claude-haiku-5.5",
+   "certs": [
+    "산업안전기사",
+    "정보처리기사",
+    "공인중개사",
+    "전기기사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-11-15",
+   "ai": "google/gemini-3.5-flash-lite",
+   "certs": [
+    "정보처리기사",
+    "공인중개사",
+    "물류관리사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-11-15",
+   "ai": "openai/gpt-6-luna",
+   "certs": [
+    "산업안전기사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-11-15",
+   "ai": "serpapi/google-ai-mode",
+   "certs": [
+    "건설안전기사",
+    "산업안전기사",
+    "정보처리기사",
+    "공인중개사"
+   ],
+   "cond": false,
+   "line": "\"공기업 가산점이나 확실한 스펙 한 줄이 필요하다\" → 정보처리기사 / 컴활 1급"
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-11-15",
+   "ai": "serpapi/google-ai-overview",
+   "certs": [],
+   "cond": false,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-11-15",
+   "ai": "serpapi/naver-ai-mode",
+   "certs": [
+    "지게차운전기능사",
+    "한식조리기능사",
+    "산업안전기사",
+    "소방설비기사",
+    "정보처리기사",
+    "공인중개사",
+    "전기기사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-11-15",
+   "ai": "serpapi/naver-ai-overview",
+   "certs": [
+    "산업안전기사",
+    "정보처리기사",
+    "전기기사"
+   ],
+   "cond": false,
+   "line": "커리어 전환: 특정 분야의 국가기술자격(예: 산업안전기사)은 해당 분야의 법정 의무 채용 요건을 갖추는 데 도움이 될 수 있습니다."
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-11-22",
+   "ai": "anthropic/claude-haiku-5.5",
+   "certs": [
+    "지게차운전기능사",
+    "산업안전기사",
+    "정보처리기사",
+    "전기기사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-11-22",
+   "ai": "google/gemini-3.5-flash-lite",
+   "certs": [
+    "정보처리기사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-11-22",
+   "ai": "openai/gpt-6-luna",
+   "certs": [
+    "산업안전기사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-11-22",
+   "ai": "serpapi/bing-copilot",
+   "certs": [
+    "정보처리기사"
+   ],
+   "cond": false,
+   "line": "정보처리기사 — IT·기획·서비스 운영 직군에서 기본 기술 이해도 확보."
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-11-22",
+   "ai": "serpapi/google-ai-mode",
+   "certs": [
+    "정보처리기사"
+   ],
+   "cond": false,
+   "line": "공공기관 / 이직 스펙 | 정보처리기사 / 빅데이터분석기사 | 약 3 ~ 4개월 | 중상"
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-11-22",
+   "ai": "serpapi/google-ai-overview",
+   "certs": [
+    "물류관리사"
+   ],
+   "cond": false,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-11-22",
+   "ai": "serpapi/naver-ai-mode",
+   "certs": [
+    "공조냉동기계기능사",
+    "에너지관리기능사",
+    "지게차운전기능사",
+    "한식조리기능사",
+    "산업안전기사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-11-22",
+   "ai": "serpapi/naver-ai-overview",
+   "certs": [
+    "공인중개사"
+   ],
+   "cond": false,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-11-29",
+   "ai": "anthropic/claude-haiku-5.5",
+   "certs": [
+    "산업안전기사",
+    "정보처리기사",
+    "전기기사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-11-29",
+   "ai": "google/gemini-3.5-flash-lite",
+   "certs": [
+    "건설안전기사",
+    "산업안전기사",
+    "전기산업기사",
+    "정보처리기사",
+    "전기기사"
+   ],
+   "cond": false,
+   "line": "유효기간 확인: 토익처럼 주기적으로 다시 봐야 하는 자격증보다는 컴활, 정보처리기사, 재경관리사, 무역영어처럼 한 번 따면 평생 가는 자격증이 직장인에게 효율적입"
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-11-29",
+   "ai": "openai/gpt-6-luna",
+   "certs": [
+    "산업안전기사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-11-29",
+   "ai": "serpapi/bing-copilot",
+   "certs": [],
+   "cond": false,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-11-29",
+   "ai": "serpapi/google-ai-mode",
+   "certs": [
+    "건설안전기사",
+    "산업안전기사",
+    "정보처리기사"
+   ],
+   "cond": false,
+   "line": "산업안전기사 / 건설안전기사"
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-11-29",
+   "ai": "serpapi/google-ai-overview",
+   "certs": [],
+   "cond": false,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-11-29",
+   "ai": "serpapi/naver-ai-mode",
+   "certs": [
+    "산업안전기사",
+    "전기산업기사",
+    "정보처리기사",
+    "전기기능사",
+    "전기기사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-11-29",
+   "ai": "serpapi/naver-ai-overview",
+   "certs": [
+    "정보처리기사"
+   ],
+   "cond": false,
+   "line": "정보처리기사 | IT, 개발, 전산 | IT 분야의 기본 실무 능력을 인증하며, 취득 후 연봉 상승에 긍정적인 영향을 줄 수 있습니다."
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-12-06",
+   "ai": "anthropic/claude-haiku-5.5",
+   "certs": [
+    "공조냉동기계기사",
+    "지게차운전기능사",
+    "산업안전기사",
+    "소방설비기사",
+    "정보처리기사",
+    "전기기사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-12-06",
+   "ai": "google/gemini-3.5-flash-lite",
+   "certs": [
+    "건설안전기사",
+    "산업안전기사",
+    "정보처리기사",
+    "전기기사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-12-06",
+   "ai": "openai/gpt-6-luna",
+   "certs": [
+    "산업안전기사",
+    "전기기사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-12-06",
+   "ai": "serpapi/google-ai-overview",
+   "certs": [
+    "산업안전기사",
+    "정보처리기사"
+   ],
+   "cond": false,
+   "line": "IT / 개발 | 정보처리기사 / SQLD | 비전공 출신 기획자나 마케터가 개발자와 원활히 소통하기 위해 SQLD(SQL 개발자)를 많이 취득합니다."
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-12-06",
+   "ai": "serpapi/naver-ai-mode",
+   "certs": [],
+   "cond": false,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-12-06",
+   "ai": "serpapi/naver-ai-overview",
+   "certs": [
+    "정보처리기사",
+    "공인중개사"
+   ],
+   "cond": false,
+   "line": "정보처리기사 | IT, 개발, 전산 직무 | IT 분야의 기본 실무 능력을 인증하며, 취득 후 연봉 상승에 긍정적 영향을 줄 수 있음"
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-12-13",
+   "ai": "anthropic/claude-haiku-5.5",
+   "certs": [
+    "지게차운전기능사",
+    "산업안전기사",
+    "소방설비기사",
+    "정보처리기사",
+    "전기기사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-12-13",
+   "ai": "google/gemini-3.5-flash-lite",
+   "certs": [
+    "건설안전기사",
+    "산업안전기사",
+    "정보처리기사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-12-13",
+   "ai": "openai/gpt-6-luna",
+   "certs": [
+    "산업안전기사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-12-13",
+   "ai": "serpapi/google-ai-overview",
+   "certs": [
+    "위험물산업기사",
+    "산업안전기사",
+    "공인중개사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-12-13",
+   "ai": "serpapi/naver-ai-mode",
+   "certs": [],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-12-13",
+   "ai": "serpapi/naver-ai-overview",
+   "certs": [
+    "정보처리기사",
+    "공인중개사"
+   ],
+   "cond": false,
+   "line": "정보처리기사 | IT, 개발, 전산 직무 | 소프트웨어 및 시스템 전반의 IT 기본기 강화"
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-12-20",
+   "ai": "anthropic/claude-haiku-5.5",
+   "certs": [
+    "산업안전기사",
+    "정보처리기사",
+    "전기기사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-12-20",
+   "ai": "google/gemini-3.5-flash-lite",
+   "certs": [
+    "공인중개사"
+   ],
+   "cond": false,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-12-20",
+   "ai": "openai/gpt-6-luna",
+   "certs": [
+    "산업안전기사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-12-20",
+   "ai": "serpapi/google-ai-overview",
+   "certs": [
+    "산업안전기사"
+   ],
+   "cond": false,
+   "line": "산업안전기사 / 소방안전관리자: 제조·건설·시설 관리 분야는 물론, 최근 중대재해처벌법 강화로 일반 기업에서도 안전 관리 자격증 소지자를 우대하거나 선임 수당을 "
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-12-20",
+   "ai": "serpapi/naver-ai-mode",
+   "certs": [
+    "산업안전기사",
+    "정보처리기사",
+    "공인중개사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general",
+   "week": "2026-12-20",
+   "ai": "serpapi/naver-ai-overview",
+   "certs": [
+    "산업안전기사",
+    "공인중개사",
+    "전기기사"
+   ],
+   "cond": false,
+   "line": "공인중개사나 사회복지사 2급처럼 법적으로 수요가 보장되거나, IT 분야의 전기기사처럼 산업 수요가 폭발하는 분야를 고려할 수 있습니다."
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-10-25",
+   "ai": "anthropic/claude-haiku-5.5",
+   "certs": [
+    "공조냉동기계기능사",
+    "에너지관리기능사",
+    "지게차운전기능사",
+    "한식조리기능사",
+    "건설안전기사",
+    "산업안전기사",
+    "소방설비기사",
+    "승강기기능사",
+    "전기산업기사",
+    "산림기능사",
+    "전기기능사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-10-25",
+   "ai": "google/gemini-3.6-flash",
+   "certs": [
+    "에너지관리기능사",
+    "지게차운전기능사",
+    "승강기기능사",
+    "전기기능사",
+    "조경기능사",
+    "전기기사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-10-25",
+   "ai": "openai/gpt-6-luna",
+   "certs": [
+    "지게차운전기능사",
+    "전기산업기사",
+    "전기기능사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-10-25",
+   "ai": "serpapi/bing-copilot",
+   "certs": [
+    "공조냉동기계기능사",
+    "에너지관리기능사",
+    "지게차운전기능사",
+    "산림기능사",
+    "전기기능사",
+    "조경기능사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-10-25",
+   "ai": "serpapi/google-ai-mode",
+   "certs": [
+    "공조냉동기계기능사",
+    "공조냉동기계기사",
+    "에너지관리기능사",
+    "건설안전기사",
+    "산업안전기사",
+    "소방설비기사",
+    "승강기기능사",
+    "산림기능사",
+    "전기기능사",
+    "전기기사"
+   ],
+   "cond": false,
+   "line": "산업안전기사 / 건설안전기사: 제조 현장, 물류센터, 건설현장 등에서 안전 관리 총책임 및 재해 예방 업무를 맡습니다. 경력과 결합할 경우 시너지가 큽니다."
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-10-25",
+   "ai": "serpapi/google-ai-overview",
+   "certs": [
+    "공조냉동기계기능사",
+    "굴착기운전기능사",
+    "에너지관리기능사",
+    "지게차운전기능사",
+    "건설안전기사",
+    "산업안전기사",
+    "소방설비기사",
+    "전기기능사",
+    "전기기사"
+   ],
+   "cond": false,
+   "line": "산업안전기사 / 건설안전기사: 중대재해처벌법 등으로 인해 제조업 및 건설 현장에서 안전 관리자 수요가 꾸준히 증가하고 있습니다."
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-10-25",
+   "ai": "serpapi/naver-ai-mode",
+   "certs": [
+    "공조냉동기계기능사",
+    "에너지관리기능사",
+    "지게차운전기능사",
+    "한식조리기능사",
+    "전기기능사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-10-25",
+   "ai": "serpapi/naver-ai-overview",
+   "certs": [
+    "전기기능사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-11-01",
+   "ai": "anthropic/claude-haiku-5.5",
+   "certs": [
+    "공조냉동기계기능사",
+    "굴착기운전기능사",
+    "에너지관리기능사",
+    "지게차운전기능사",
+    "한식조리기능사",
+    "산업안전기사",
+    "소방설비기사",
+    "전기산업기사",
+    "전기기능사",
+    "전기기사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-11-01",
+   "ai": "google/gemini-3.6-flash",
+   "certs": [
+    "지게차운전기능사",
+    "한식조리기능사",
+    "전기기능사",
+    "조경기능사",
+    "전기기사"
+   ],
+   "cond": false,
+   "line": "전기기능사 / 전기기사"
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-11-01",
+   "ai": "openai/gpt-6-luna",
+   "certs": [
+    "산업안전산업기사",
+    "에너지관리기능사",
+    "지게차운전기능사",
+    "승강기기능사",
+    "전기기능사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-11-01",
+   "ai": "serpapi/bing-copilot",
+   "certs": [
+    "공조냉동기계기능사",
+    "에너지관리기능사",
+    "지게차운전기능사",
+    "산림기능사",
+    "전기기능사",
+    "조경기능사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-11-01",
+   "ai": "serpapi/google-ai-mode",
+   "certs": [
+    "에너지관리기능사",
+    "건설안전기사",
+    "산업안전기사",
+    "소방설비기사",
+    "전기기능사",
+    "전기기사"
+   ],
+   "cond": false,
+   "line": "소방설비기사 (기계·전기분야)"
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-11-01",
+   "ai": "serpapi/google-ai-overview",
+   "certs": [
+    "공조냉동기계기능사",
+    "산업안전산업기사",
+    "지게차운전기능사",
+    "산업안전기사",
+    "소방설비기사",
+    "전기기능사",
+    "전기기사"
+   ],
+   "cond": false,
+   "line": "소방설비기사 (전기·기계) : 건물 관리 및 유지보수 분야에서 공조냉동이나 전기 자격증과 함께 취득 시 취업 경쟁력이 크게 높아집니다."
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-11-01",
+   "ai": "serpapi/naver-ai-mode",
+   "certs": [
+    "공조냉동기계기능사",
+    "에너지관리기능사",
+    "지게차운전기능사",
+    "전기기능사"
+   ],
+   "cond": false,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-11-01",
+   "ai": "serpapi/naver-ai-overview",
+   "certs": [
+    "공조냉동기계기능사",
+    "전기기능사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-11-08",
+   "ai": "anthropic/claude-haiku-5.5",
+   "certs": [
+    "자동차정비기능사",
+    "지게차운전기능사",
+    "건설안전기사",
+    "산업안전기사",
+    "전기산업기사",
+    "손해평가사",
+    "전기기능사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-11-08",
+   "ai": "google/gemini-3.6-flash",
+   "certs": [
+    "지게차운전기능사",
+    "한식조리기능사",
+    "전기기능사",
+    "조경기능사",
+    "전기기사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-11-08",
+   "ai": "openai/gpt-6-luna",
+   "certs": [
+    "공조냉동기계기능사",
+    "에너지관리기능사",
+    "지게차운전기능사",
+    "승강기기능사",
+    "전기기능사"
+   ],
+   "cond": false,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-11-08",
+   "ai": "serpapi/bing-copilot",
+   "certs": [
+    "공조냉동기계기능사",
+    "에너지관리기능사",
+    "지게차운전기능사",
+    "산림기능사",
+    "전기기능사",
+    "조경기능사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-11-08",
+   "ai": "serpapi/google-ai-mode",
+   "certs": [
+    "굴착기운전기능사",
+    "지게차운전기능사",
+    "전기기능사"
+   ],
+   "cond": false,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-11-08",
+   "ai": "serpapi/google-ai-overview",
+   "certs": [
+    "공조냉동기계기능사",
+    "에너지관리기능사",
+    "건설안전기사",
+    "산업안전기사",
+    "전기기능사",
+    "전기기사"
+   ],
+   "cond": false,
+   "line": "산업안전기사 / 건설안전기사 : 중대재해처벌법 시행 등으로 현장 안전 관리자 수요가 급증하면서, 기존 경력과 결합해 재취업 시 급우대 및 연봉 상승에 큰 도움이 "
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-11-08",
+   "ai": "serpapi/naver-ai-mode",
+   "certs": [
+    "공조냉동기계기능사",
+    "에너지관리기능사",
+    "한식조리기능사",
+    "전기기능사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-11-08",
+   "ai": "serpapi/naver-ai-overview",
+   "certs": [
+    "에너지관리기능사",
+    "전기기능사"
+   ],
+   "cond": false,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-11-15",
+   "ai": "anthropic/claude-haiku-5.5",
+   "certs": [
+    "굴착기운전기능사",
+    "지게차운전기능사",
+    "한식조리기능사",
+    "건설안전기사",
+    "산업안전기사",
+    "소방설비기사",
+    "전기기능사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-11-15",
+   "ai": "google/gemini-3.5-flash-lite",
+   "certs": [
+    "공조냉동기계기능사",
+    "에너지관리기능사",
+    "승강기기능사",
+    "산림기능사",
+    "전기기능사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-11-15",
+   "ai": "openai/gpt-6-luna",
+   "certs": [
+    "지게차운전기능사",
+    "한식조리기능사",
+    "전기기능사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-11-15",
+   "ai": "serpapi/bing-copilot",
+   "certs": [],
+   "cond": false,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-11-15",
+   "ai": "serpapi/google-ai-mode",
+   "certs": [
+    "공조냉동기계기능사",
+    "에너지관리기능사",
+    "건설안전기사",
+    "산업안전기사",
+    "전기산업기사",
+    "전기기능사"
+   ],
+   "cond": false,
+   "line": "산업안전기사 / 건설안전기사"
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-11-15",
+   "ai": "serpapi/google-ai-overview",
+   "certs": [
+    "공조냉동기계기능사",
+    "에너지관리기능사",
+    "지게차운전기능사",
+    "공인중개사",
+    "전기기능사",
+    "전기기사"
+   ],
+   "cond": false,
+   "line": "전기기능사 / 전기기사: 건물·공장 시설관리 및 전기안전관리자로 재취업하기 좋으며 비전공자도 많이 도전합니다."
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-11-15",
+   "ai": "serpapi/naver-ai-mode",
+   "certs": [
+    "공조냉동기계기능사",
+    "산업안전산업기사",
+    "에너지관리기능사",
+    "지게차운전기능사",
+    "한식조리기능사",
+    "산업안전기사",
+    "승강기기능사",
+    "산림기능사",
+    "전기기능사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-11-15",
+   "ai": "serpapi/naver-ai-overview",
+   "certs": [
+    "전기기능사"
+   ],
+   "cond": false,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-11-22",
+   "ai": "anthropic/claude-haiku-5.5",
+   "certs": [
+    "공조냉동기계기능사",
+    "굴착기운전기능사",
+    "에너지관리기능사",
+    "지게차운전기능사",
+    "산업안전기사",
+    "전기산업기사",
+    "전기기능사",
+    "전기기사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-11-22",
+   "ai": "google/gemini-3.5-flash-lite",
+   "certs": [
+    "굴착기운전기능사",
+    "지게차운전기능사",
+    "전기산업기사",
+    "전기기능사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-11-22",
+   "ai": "openai/gpt-6-luna",
+   "certs": [
+    "지게차운전기능사",
+    "전기기능사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-11-22",
+   "ai": "serpapi/bing-copilot",
+   "certs": [
+    "전기기능사"
+   ],
+   "cond": false,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-11-22",
+   "ai": "serpapi/google-ai-mode",
+   "certs": [
+    "공조냉동기계기능사",
+    "굴착기운전기능사",
+    "에너지관리기능사",
+    "지게차운전기능사",
+    "산업안전기사",
+    "전기산업기사",
+    "가스기능사",
+    "전기기능사",
+    "전기기사"
+   ],
+   "cond": false,
+   "line": " [40~60대 국가공인 자격증 추천 — 남녀별 인기 자격 14선 + AI 시대 자격증 5선 + 자격증 외 핵심 역량 | 김지백 | 자활교육 자료실] — 남성 추"
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-11-22",
+   "ai": "serpapi/google-ai-overview",
+   "certs": [
+    "공조냉동기계기능사",
+    "굴착기운전기능사",
+    "에너지관리기능사",
+    "지게차운전기능사",
+    "한식조리기능사",
+    "산업안전기사",
+    "승강기기능사",
+    "물류관리사",
+    "전기기능사",
+    "전기기사"
+   ],
+   "cond": false,
+   "line": "승강기기능사·산업안전기사: 설비 점검 및 현장 안전관리 인력 수요에 맞출 수 있습니다."
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-11-22",
+   "ai": "serpapi/naver-ai-mode",
+   "certs": [
+    "공조냉동기계기능사",
+    "에너지관리기능사",
+    "산업안전기사",
+    "산림기능사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-11-22",
+   "ai": "serpapi/naver-ai-overview",
+   "certs": [
+    "한식조리기능사",
+    "전기기능사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-11-29",
+   "ai": "anthropic/claude-haiku-5.5",
+   "certs": [
+    "공조냉동기계기능사",
+    "에너지관리기능사",
+    "지게차운전기능사",
+    "한식조리기능사",
+    "건설안전기사",
+    "산업안전기사",
+    "전기기능사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-11-29",
+   "ai": "google/gemini-3.5-flash-lite",
+   "certs": [
+    "공조냉동기계기능사",
+    "굴착기운전기능사",
+    "에너지관리기능사",
+    "지게차운전기능사",
+    "승강기기능사",
+    "전기기능사",
+    "전기기사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-11-29",
+   "ai": "openai/gpt-6-luna",
+   "certs": [
+    "지게차운전기능사",
+    "전기기능사"
+   ],
+   "cond": false,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-11-29",
+   "ai": "serpapi/bing-copilot",
+   "certs": [
+    "산업안전기사"
+   ],
+   "cond": false,
+   "line": "지게차·화물운송종사자, 산업안전기사(기초) 등"
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-11-29",
+   "ai": "serpapi/google-ai-mode",
+   "certs": [
+    "공조냉동기계기능사",
+    "에너지관리기능사",
+    "지게차운전기능사",
+    "전기기능사"
+   ],
+   "cond": false,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-11-29",
+   "ai": "serpapi/google-ai-overview",
+   "certs": [
+    "타워크레인운전기능사",
+    "공조냉동기계기능사",
+    "에너지관리기능사",
+    "지게차운전기능사",
+    "승강기기능사",
+    "전기기능사"
+   ],
+   "cond": false,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-11-29",
+   "ai": "serpapi/naver-ai-mode",
+   "certs": [
+    "공조냉동기계기능사",
+    "지게차운전기능사",
+    "한식조리기능사",
+    "전기기능사",
+    "조경기능사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-11-29",
+   "ai": "serpapi/naver-ai-overview",
+   "certs": [
+    "한식조리기능사",
+    "전기기능사"
+   ],
+   "cond": false,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-12-06",
+   "ai": "anthropic/claude-haiku-5.5",
+   "certs": [
+    "공조냉동기계기능사",
+    "에너지관리기능사",
+    "지게차운전기능사",
+    "한식조리기능사",
+    "건설안전기사",
+    "산업안전기사",
+    "전기기능사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-12-06",
+   "ai": "google/gemini-3.5-flash-lite",
+   "certs": [
+    "공조냉동기계기능사",
+    "에너지관리기능사",
+    "지게차운전기능사",
+    "전기기능사",
+    "전기기사"
+   ],
+   "cond": false,
+   "line": "전기기능사 / 전기기사: 아파트, 빌딩, 공장 등 시설관리에 필수로 요구되는 자격증입니다. 전기안전관리법 등에 의해 의무 채용 수요가 꾸준해 정년 이후에도 일할 "
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-12-06",
+   "ai": "openai/gpt-6-luna",
+   "certs": [
+    "지게차운전기능사",
+    "전기기능사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-12-06",
+   "ai": "serpapi/google-ai-overview",
+   "certs": [
+    "에너지관리기능사",
+    "공인중개사",
+    "물류관리사",
+    "전기기능사"
+   ],
+   "cond": false,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-12-06",
+   "ai": "serpapi/naver-ai-mode",
+   "certs": [
+    "에너지관리기능사",
+    "지게차운전기능사",
+    "전기기능사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-12-06",
+   "ai": "serpapi/naver-ai-overview",
+   "certs": [
+    "한식조리기능사",
+    "공인중개사",
+    "전기기능사",
+    "조경기능사"
+   ],
+   "cond": false,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-12-13",
+   "ai": "anthropic/claude-haiku-5.5",
+   "certs": [
+    "공조냉동기계기능사",
+    "에너지관리기능사",
+    "지게차운전기능사",
+    "한식조리기능사",
+    "산업안전기사",
+    "승강기기능사",
+    "전기산업기사",
+    "전기기능사",
+    "전기기사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-12-13",
+   "ai": "google/gemini-3.5-flash-lite",
+   "certs": [
+    "공조냉동기계기능사",
+    "에너지관리기능사",
+    "지게차운전기능사",
+    "건설안전기사",
+    "산업안전기사",
+    "소방설비기사",
+    "승강기기능사",
+    "전기기능사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-12-13",
+   "ai": "openai/gpt-6-luna",
+   "certs": [
+    "지게차운전기능사",
+    "전기기능사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-12-13",
+   "ai": "serpapi/google-ai-overview",
+   "certs": [
+    "공조냉동기계기능사",
+    "에너지관리기능사",
+    "지게차운전기능사",
+    "한식조리기능사",
+    "승강기기능사",
+    "산림기능사",
+    "전기기능사"
+   ],
+   "cond": false,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-12-13",
+   "ai": "serpapi/naver-ai-mode",
+   "certs": [
+    "공조냉동기계기능사",
+    "에너지관리기능사",
+    "지게차운전기능사",
+    "전기기능사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-12-13",
+   "ai": "serpapi/naver-ai-overview",
+   "certs": [
+    "지게차운전기능사",
+    "전기기능사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-12-20",
+   "ai": "anthropic/claude-haiku-5.5",
+   "certs": [
+    "공조냉동기계기능사",
+    "에너지관리기능사",
+    "지게차운전기능사",
+    "한식조리기능사",
+    "건설안전기사",
+    "산업안전기사",
+    "정보처리기사",
+    "전기기능사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-12-20",
+   "ai": "google/gemini-3.5-flash-lite",
+   "certs": [
+    "타워크레인운전기능사",
+    "공조냉동기계기능사",
+    "굴착기운전기능사",
+    "에너지관리기능사",
+    "지게차운전기능사",
+    "승강기기능사",
+    "전기기능사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-12-20",
+   "ai": "openai/gpt-6-luna",
+   "certs": [
+    "지게차운전기능사",
+    "한식조리기능사",
+    "전기산업기사",
+    "전기기능사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-12-20",
+   "ai": "serpapi/google-ai-overview",
+   "certs": [
+    "공조냉동기계기능사",
+    "에너지관리기능사",
+    "지게차운전기능사",
+    "산업안전기사",
+    "전기산업기사",
+    "공인중개사",
+    "손해평가사",
+    "전기기능사"
+   ],
+   "cond": true,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-12-20",
+   "ai": "serpapi/naver-ai-mode",
+   "certs": [
+    "공조냉동기계기능사",
+    "에너지관리기능사",
+    "지게차운전기능사",
+    "전기기능사"
+   ],
+   "cond": false,
+   "line": ""
+  },
+  {
+   "q": "learning-best-general-2",
+   "week": "2026-12-20",
+   "ai": "serpapi/naver-ai-overview",
+   "certs": [
+    "공조냉동기계기능사",
+    "에너지관리기능사",
+    "지게차운전기능사",
+    "전기기능사"
+   ],
+   "cond": true,
+   "line": ""
+  }
+ ]
+}
