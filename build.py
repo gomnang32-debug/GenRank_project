@@ -3,6 +3,7 @@ import html
 import json
 import math
 import re
+import check
 import os
 import shutil
 import urllib.parse
@@ -18,6 +19,7 @@ SHOW = 11                                         #처음에 보여 줄 카드 �
 INDEX_CUT = 1.3                                   #평균 대비 이 배수 이상이면 '평균의 N배' 표시
 GENRANK_PAGE = "https://www.genrank.com/ko-kr/c/activities-learning"
 QNET_PAGE = "https://www.q-net.or.kr/"
+SELF_CHECK = "https://www.q-net.or.kr/crf006.do?id=crf00603"   #응시자격별 안내
 OUT = "site"
 ALL = "전체"
 
@@ -32,6 +34,11 @@ def esc(s):
     return html.escape(str(s), quote=True)
 
 
+def load_json(path):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
 def load_data():
     path = "data/data.json"
     if not os.path.exists(path):
@@ -43,15 +50,16 @@ def load_data():
     data["age_groups"] = [a for a in data["age_groups"] if has(a)]
     #내용이 바뀌면 주소도 바뀌어 브라우저가 옛 화면 파일을 쓰지 않음
     mark = hashlib.md5(data["updated"].encode())
-    for name in ("style.css", "app.js"):
-        with open(f"static/{name}", "rb") as f:
+    for name in ("static/style.css", "static/app.js", "check.py"):
+        with open(name, "rb") as f:
             mark.update(f.read())
     if os.path.exists("data/genrank.json"):
-        with open("data/genrank.json", encoding="utf-8") as f:
-            text = f.read()
+        with open("data/genrank.json", encoding="utf-8") as f, open("data/answers.json", encoding="utf-8") as g:
+            text = f.read() + g.read()
         mark.update(text.encode())
-        link_answers(data, json.loads(text))
+        link_answers(data, load_json("data/genrank.json"))
     data["ver"] = mark.hexdigest()[:8]
+    data["said"] = said(data)
     return data
 
 
@@ -247,8 +255,8 @@ def page(title, desc, path, body, data, now, noindex=False, og=None):
     robots = "<meta name='robots' content='noindex'>" if noindex else ""
     url = f"{SITE_URL}/{path}"
     root = "../" * path.count("/")
-    nav = [("index.html", "grid", "처음"), ("index.html#sheet", "sheet", "나이대별"), ("index.html#situ", "find", "맞춤 찾기"),
-           ("index.html#list", "list", "전체 순위"), ("index.html#about", "info", "데이터 기준"),
+    nav = [("index.html", "grid", "처음"), ("index.html#omit", "info", "AI가 빠뜨린 말"), ("age/20.html", "sheet", "또래 순위"),
+           ("age/20.html#situ", "find", "맞춤 찾기"), ("index.html#about", "list", "데이터 기준"),
            ("compare.html", "vs", "두 개 비교"), ("saved.html", "mark", "보관함")]
     side = "".join(f"<a href='{root}{h}'{' class=on aria-current=page' if h == now else ''}>{svg(i)}<span>{t}</span>"
                    f"{'<b id=savedCount></b>' if h == 'saved.html' else ''}</a>" for h, i, t in nav)
@@ -517,6 +525,9 @@ def picks_bar(data):
 
 def method(data):
     return (f"<section class='sec method' id='about'><h2>데이터 출처와 계산 기준</h2>{when_note(data)}<dl>"
+            f"<div><dt>응시 가능 여부</dt><dd>국가기술자격법 시행령 별표 4의2의 학력, 경력, 자격 기준으로 판정합니다. 관련 학과와 유사 직무분야 인정, 기술훈련과정, 외국 자격은 반영하지 못합니다. "
+            f"참고용이며 최종 판단은 <a href='{SELF_CHECK}'>큐넷</a>에서 하세요.</dd></div>"
+            f"<div><dt>응시 조건을 말했는지</dt><dd>답변에 응시자격, 학력·경력 요건, 관련 학과 같은 말이 한 번이라도 있으면 말한 것으로 셉니다. 종목마다 따로 말했는지는 구분하지 않습니다.</dd></div>"
             f"<div><dt>AI 언급 순위</dt><dd>GenRank.com의 질문별 답변 집계를 씁니다. 최근 4주 동안 더 많은 AI가, 더 앞에서 말한 자격증일수록 순위가 높습니다. GenRank.com이 공개한 계산식에 따라 이 사이트에서 질문별로 다시 계산한 순위라 GenRank.com의 분야 전체 순위와 다릅니다. "
             f"AI가 그 자격증을 추천했다는 뜻은 아닙니다. {esc(data['week'])} 측정 주의 순위이고 매주 갱신합니다.</dd></div>"
             f"<div><dt>실제 취득 순위</dt><dd>한국산업인력공단 '국가자격취득자 현황'에서 {esc(data['stat_year'])}년 1~12월 취득자를 나이대별로 더했습니다. "
@@ -527,14 +538,14 @@ def method(data):
             + (f" {'·'.join(data['age_out'])}는 {MIN_N}명 이상 딴 자격증이 없어 나이대에서 뺐습니다." if data["age_out"] else "") + "</dd></div></dl></section>")
 
 
-def home(data, only=None):
+def by_age(data, only):
     base = baselines(data)
     ages = [ALL] + data["age_groups"]
     views = {age: view(data, age) for age in ages}
     results = {age: analyse(views[age], age) for age in ages}
     default = "20대" if "20대" in data["age_groups"] and results["20대"]["top"] else ALL
     default = only or default
-    path = age_page(only) if only else "index.html"
+    path = age_page(only)
     parts = [panel(views[default], default, results[default], base, False)]
     ais = f"<div class='panel pais' data-age='{esc(default)}'>{ai_table(data, default, results[default])}</div>"
     say, chart, duo, listing = ("".join(p[k] for p in parts) for k in range(4))
@@ -550,7 +561,131 @@ def home(data, only=None):
     title = f"{who(only)} 자격증 취득 순위와 AI 언급 비교 · {TITLE}" if only else f"{TITLE} · AI가 주목한 자격증, 사람들은 실제로 무엇을 땄을까"
     if only:
         body = re.sub(r"href='(cert|age)/", r"href='../\1/", body)
-    return page(title, desc, path, body, data, "" if only else "index.html")
+    return page(title, desc, path, body, data, "age/20.html")
+
+
+#응시 확인 관련 (첫 화면)
+AI_NAMES = [("chatgpt", "openai/", "ChatGPT"), ("claude", "anthropic/", "Claude"), ("gemini", "google/", "Gemini"),
+            ("overview", "serpapi/google-ai-overview", "구글 AI 개요"), ("mode", "serpapi/google-ai-mode", "구글 AI 모드"),
+            ("brief", "serpapi/naver-ai-overview", "네이버 AI 브리핑"), ("tab", "serpapi/naver-ai-mode", "네이버 AI 탭"),
+            ("bing", "serpapi/bing-copilot", "빙 코파일럿")]
+
+
+def ai_name(model):
+    return next((n for _, pre, n in AI_NAMES if model.startswith(pre)), "AI")
+
+
+def said(data):
+    #AI 답변에 나온 자격증을 많이 나온 순서로: 몇 편에 나왔고, 그중 응시 조건을 안 적은 답변이 몇 편인지
+    with open("data/answers.json", encoding="utf-8") as f:
+        got = json.load(f)
+    best = {}
+    for c in data["certs"]:
+        if c["code"]:
+            k = tidy(re.sub(r"\(.*\)", "", c["name"]))
+            if k not in best or (c.get("total") or 0) > (best[k].get("total") or 0):
+                best[k] = c
+    rows = {}
+    for a in got["answers"]:
+        for n in a["certs"]:
+            c = best.get(tidy(n))
+            if c and check.level(n):
+                r = rows.setdefault(n, {"name": n, "c": c, "level": check.level(n), "n": 0, "miss": 0})
+                r["n"] += 1
+                r["miss"] += not a["cond"]
+    hard = [a for a in got["answers"] if any(check.level(n) in ("기사", "산업기사") for n in a["certs"])]
+    return {"rows": sorted(rows.values(), key=lambda r: (-r["n"], r["name"])), "answers": got["answers"], "weeks": got["weeks"],
+            "hard": len(hard), "miss": [a for a in hard if not a["cond"]]}
+
+
+def quotes(miss):
+    #근거로 보여 줄 답변: AI마다 하나씩, 자격증 설명이 온전한 문장으로 남은 것
+    good = [a for a in miss if 28 <= len(a["line"]) < 90 and re.search(r"(?:다|요)\.$", a["line"]) and "|" not in a["line"] and "처럼" not in a["line"]]
+    good.sort(key=lambda a: (0 if "전공" in a["line"] else 1, [-int(x) for x in a["week"].split("-")]))
+    seen, out = set(), []
+    for a in good:
+        if ai_name(a["ai"]) not in seen:
+            seen.add(ai_name(a["ai"]))
+            out.append(a)
+    return out[:3]
+
+
+MARK = {"ok": "볼 수 있음", "ask": "확인 필요", "no": "아직"}
+
+
+def exam_rows(info, edu, field, career, have):
+    out, count = "", {"ok": 0, "ask": 0, "no": 0}
+    for i, r in enumerate(info["rows"]):
+        c = r["c"]
+        st, why = check.judge(r["level"], edu, career, have, group_of(c) == field)
+        count[st] += 1
+        out += (f"<li class='{st}{' hide' if i >= EXAMS else ''}' data-code='{esc(c['code'])}'><span class='mk'>{MARK[st]}</span>"
+                f"<a href='cert/{esc(c['code'])}.html'><b>{esc(r['name'])}</b><span class='why'>{why}</span></a>"
+                f"<a class='srcn num' href='{esc(gr_link(c))}'>답변 {r['n']}편</a></li>")
+    return out, count
+
+
+def ask_text(rows, edu, field, career, have):
+    #같은 조건으로 AI에게 다시 물을 말
+    names = [r["name"] for r in rows if r["level"] in ("기사", "산업기사")][:3]
+    job = "없어" if not career else f"{check.CAREER[career]}이야" if career == 4 else f"{career}년이야"
+    return (f"나는 {dict(check.EDU)[edu]}이고 전공(경력) 분야는 {field}야. 관련 실무 경력은 {job}. "
+            f"가진 국가기술자격은 {'없어' if not have else check.HAVE[have] + '야'}. {', '.join(names)} 시험을 지금 볼 수 있는지, "
+            f"못 보면 언제부터 볼 수 있는지 큐넷 응시자격 기준으로 알려 줘.")
+
+
+EXAMS = 9                                         #첫 화면에 펼쳐 둘 자격증 수
+
+
+def home(data):
+    info = data["said"]
+    edu, field, career, have = "u3", GROUPS[0][0], 0, 0
+    rows, count = exam_rows(info, edu, field, career, have)
+    total, hard, miss = len(info["rows"]), info["hard"], len(info["miss"])
+    day = lambda w: f"{int(w[5:7])}월 {int(w[8:])}일"
+    period = f"{day(info['weeks'][0])} 주부터 {day(info['weeks'][-1])} 주까지"
+    opt = lambda xs, on: "".join(f"<option value='{esc(str(k))}'{' selected' if k == on else ''}>{esc(v)}</option>" for k, v in xs)
+    form = (f"<div class='me' id='me'><label><span>지금 학력</span><select id='edu'>{opt(check.EDU, edu)}</select></label>"
+            f"<label><span>전공이나 경력 분야</span><select id='field'>{opt([(g, g) for g, _ in GROUPS] + [(check.OTHER, check.OTHER)], field)}</select></label>"
+            f"<label><span>그 분야 실무 경력</span><select id='career'>{opt(list(enumerate(check.CAREER)), career)}</select></label>"
+            f"<label><span>가진 국가기술자격</span><select id='have'>{opt(list(enumerate(check.HAVE)), have)}</select></label></div>")
+    src = f"<a class='srcq' href='{q_link(WORK)}'>출처: GenRank.com 직장인 질문</a>과 <a class='srcq' href='{q_link(MID)}'>중장년 질문</a>, {week_of(data)}까지"
+    bad = sorted((r for r in info["rows"] if r["level"] != "없음" and r["n"] >= 10), key=lambda r: -r["miss"] / r["n"])[:5]
+    bars = "".join(f"<li><a href='cert/{esc(r['c']['code'])}.html'>{esc(r['name'])}</a><span class='mbar' aria-hidden='true'><i style='width:{round(r['miss'] / r['n'] * 100)}%'></i></span>"
+                   f"<b class='num'>{r['n']}편 중 {r['miss']}편</b></li>" for r in bad)
+    said_so = "".join(f"<li><p>“{esc(a['line'])}”</p><small>{ai_name(a['ai'])}, <a href='{q_link(a['q'])}'>{day(a['week'])} 측정 주 답변</a></small></li>" for a in quotes(info["miss"]))
+    base_views = {age: view(data, age) for age in data["age_groups"]}
+    results = {age: analyse(base_views[age], age) for age in data["age_groups"]}
+    body = (f"<div class='dday' id='dday' hidden></div><section class='hero exam'><div class='hl'><h1>AI가 말한 자격증,<br>나는 시험을 볼 수 있을까?</h1>"
+            f"<p class='lead'>기사와 산업기사는 필기에 붙어도 응시자격이 안 되면 무효가 됩니다. 원서를 내기 전에 확인하세요.</p>{form}"
+            f"<div class='score' aria-live='polite'><p class='big num' id='okn'>{count['ok']}<small>/{total}</small></p>"
+            f"<p class='say' id='oks'>{ok_say(count, total)}</p></div>"
+            f"<div class='next'><a class='btn' href='#again'>내 조건으로 AI에게 다시 묻기</a><a class='btn ghost' href='{SELF_CHECK}' target='_blank' rel='noopener'>큐넷에서 확인</a></div></div>"
+            f"<div class='hr'><p class='sh'>AI 답변에 많이 나온 순서</p><ol class='exams' id='exams'>{rows}</ol>"
+            f"<button type='button' class='allx' id='allx' data-n='{total - EXAMS}'>나머지 {total - EXAMS}개 보기</button>"
+            f"<p class='srcl'>{src}. 응시자격은 국가기술자격법 시행령 기준입니다.</p></div></section>"
+            f"<section class='sec omit' id='omit'><h2>AI는 응시 조건을 자주 빠뜨립니다</h2>"
+            f"<p class='rule'>기사나 산업기사를 말한 AI 답변 <b class='num'>{hard}편</b> 가운데 <b class='num'>{miss}편</b>은 학력이나 경력 조건이 있다는 말을 하지 않았습니다. {period} 두 질문의 답변 {len(info['answers'])}편을 모두 확인해 셌습니다.</p>"
+            f"<div class='box omits'><div><h3>조건을 말하지 않은 답변</h3><ol class='mbars'>{bars}</ol></div>"
+            f"<div><h3>실제 답변</h3><ul class='quotes'>{said_so}</ul></div></div><p class='rule'>{src}</p></section>"
+            f"<section class='sec' id='again'><h2>AI에게 이렇게 다시 물어보세요</h2><p class='rule'>위에서 고른 내 조건을 넣은 질문입니다. 답을 받으면 큐넷 자가진단으로 한 번 더 확인하세요.</p>"
+            f"<div class='box again'><p id='askt'>{esc(ask_text(info['rows'], edu, field, career, have))}</p><div class='acts'><button type='button' class='btn' id='copyask'>질문 복사</button>"
+            f"<a class='btn ghost' href='{SELF_CHECK}' target='_blank' rel='noopener'>큐넷에서 응시자격 확인</a></div></div></section>"
+            f"{sheet_table(data, results, '')}{weekly(data)}{asked(data)}{method(data)}")
+    with open(f"{OUT}/check.json", "w", encoding="utf-8") as f:   #조건을 바꿀 때 읽는 판정표
+        json.dump({**check.table(), "edu": dict(check.EDU), "show": EXAMS,
+                   "certs": [{"code": r["c"]["code"], "name": r["name"], "level": r["level"], "group": group_of(r["c"]), "n": r["n"], "src": gr_link(r["c"])}
+                             for r in info["rows"]]}, f, ensure_ascii=False)
+    desc = (f"AI가 말한 자격증 {total}개를 내 학력과 경력으로 지금 볼 수 있는지 확인합니다. "
+            f"기사·산업기사를 말한 AI 답변 {hard}편 중 {miss}편은 응시 조건을 적지 않았습니다.")
+    return page(f"{TITLE} · AI가 말한 자격증, 나는 시험을 볼 수 있을까?", desc, "index.html", body, data, "index.html")
+
+
+def ok_say(count, total):
+    rest = [f"{count['ask']}개는 확인이 필요" if count["ask"] else "", f"{count['no']}개는 아직" if count["no"] else ""]
+    rest = [x for x in rest if x]
+    tail = "" if not rest else (f" {rest[0]}하고 {rest[1]} 볼 수 없습니다." if len(rest) == 2 else f" {rest[0]}{'합니다' if count['ask'] else ' 볼 수 없습니다'}.")
+    return f"AI가 말한 국가기술자격 {total}개 중 {count['ok']}개를 지금 볼 수 있습니다.{tail}"
 
 
 #내 상황·주간 변화 관련
@@ -729,6 +864,20 @@ def stage(s, today):
     return "종료"
 
 
+def who_can(data, c):
+    lv = check.level(c["name"])
+    if not lv:
+        return ""
+    lines = {"없음": ["학력, 경력, 나이와 상관없이 볼 수 있습니다."],
+             "산업기사": ["관련 학과 전문대 졸업 또는 마지막 학년", "관련 학과 4년제에서 전체 과정의 절반을 마친 사람 (보통 3학년부터)", "기능사를 딴 뒤 같은 분야 실무 1년", "같은 분야 실무 2년", "학점은행제 41학점 이상 (관련 전공)"],
+             "기사": ["관련 학과 4년제 졸업 또는 마지막 학년", "산업기사를 딴 뒤 같은 분야 실무 1년", "기능사를 딴 뒤 같은 분야 실무 3년", "같은 분야 실무 4년", "관련 학과 3년제 졸업 뒤 실무 1년, 2년제 졸업 뒤 실무 2년", "학점은행제 106학점 이상 (관련 전공)"]}[lv]
+    r = next((x for x in data["said"]["rows"] if tidy(x["name"]) == tidy(re.sub(r"\(.*\)", "", c["name"]))), None)
+    fact = (f"<p class='rule'>이 자격증을 말한 AI 답변 {r['n']}편 중 {r['miss']}편은 응시 조건을 적지 않았습니다. {source(data, 'both')}</p>" if r and lv != "없음" else "")
+    lead = "" if lv == "없음" else "<p class='rule'>아래 가운데 하나만 맞으면 됩니다.</p>"
+    return (f"<section class='box wide'><h2>누가 이 시험을 볼 수 있나</h2>{lead}<ul class='can'>{''.join(f'<li>{x}</li>' for x in lines)}</ul>{fact}"
+            f"<p class='src'>국가기술자격법 시행령 별표 4의2를 줄여 적었습니다. 관련 학과 인정은 <a href='{SELF_CHECK}' target='_blank' rel='noopener'>큐넷</a>에서 확인하세요.</p></section>")
+
+
 def ai_block(data, c):
     n, rows = tidy(c["name"]), ""
     for q in data["asked"]:
@@ -784,7 +933,7 @@ def detail(data, c, ranks):
         lede = "나이대별 취득 통계가 없습니다."
     ai_pill = (f"<span class='pill hit'>두 질문 합쳐 AI 언급 {c['ai_rank']}위</span>" if ai_in(c)
                else f"<span class='pill miss'>{'AI 언급 ' + str(c['ai_rank']) + '위' if c['ai_rank'] else 'AI 답변에 없음'}</span>")
-    body = f"""<a class="back" href="../index.html">{svg('back')}비교로 돌아가기</a>
+    body = f"""<a class="back" href="../index.html">{svg('back')}처음으로</a>
 <div class="dgrid">
 <section class="box info">{ai_pill}
 <h1 class="certname">{esc(c['name'])}</h1><p class="lede">{lede}</p>
@@ -798,7 +947,7 @@ def detail(data, c, ranks):
 <p class="rule">막대는 취득자 수이고, 순위는 그 나이대에서 이 자격증이 몇 번째로 많이 취득됐는지입니다.</p>
 <ol class="dist"><li class="dh"><span>나이</span><span>취득자</span><span></span><span>순위</span></li>{rows}</ol>
 <p class="src">출처: 한국산업인력공단 국가자격취득자 현황 ({esc(data['stat_year'])}년, 최종 합격해 자격을 딴 사람 수)</p></section>
-{ai_block(data, c)}
+{who_can(data, c)}{ai_block(data, c)}
 <section class="box wide"><h2>다가오는 시험</h2><ul class="tickets">{tickets}</ul>{sched_note}</section>
 </div>"""
     a = c["ages"].get("20대") or {}
@@ -890,7 +1039,7 @@ def main():
             OG.add(c["code"])
     pages = {"index.html": home(data), "saved.html": saved(data), "compare.html": compare_page(data)}
     for age in [ALL] + data["age_groups"]:
-        pages[age_page(age)] = home(data, age)
+        pages[age_page(age)] = by_age(data, age)
     for c in data["certs"]:
         if c["code"]:
             pages[f"cert/{c['code']}.html"] = detail(data, c, ranks)

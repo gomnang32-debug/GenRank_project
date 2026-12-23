@@ -155,6 +155,11 @@
     history.replaceState(null, '', u);
   }
 
+  if (document.getElementById('me') && new URLSearchParams(location.search).get('age')) {
+    var old = new URLSearchParams(location.search), oldAge = old.get('age');
+    if (/^\d0대$|^전체$/.test(oldAge)) location.replace('age/' + (oldAge === '전체' ? 'all' : parseInt(oldAge, 10)) + '.html' + (old.get('ai') ? '?ai=' + encodeURIComponent(old.get('ai')) : ''));
+  }
+
   //나이대 탭 (주소 ?age= → 지난 선택 → 기본값 순)
   var radios = document.querySelectorAll('.tabs input[name=age]');
   //다른 나이대는 고를 때 그 나이대 쪽에서 가져옴 (첫 화면을 가볍게)
@@ -438,18 +443,76 @@
     ready = true; situ();
   })();
 
+  //응시 확인: 고른 조건으로 판정표를 읽어 다시 그림
+  (function () {
+    var box = document.getElementById('me'); if (!box) return;
+    var MEKEY = 'cert-radar-me', keys = ['edu', 'field', 'career', 'have'], open = false, rules = null, turn = 0;
+    var list = document.getElementById('exams'), all = document.getElementById('allx'), first = {};
+    var MARK = { ok: '볼 수 있음', ask: '확인 필요', no: '아직' };
+    function sel(k) { return document.getElementById(k); }
+    keys.forEach(function (k) { first[k] = sel(k).value; });
+    function load(done) {
+      if (rules) return done(rules);
+      var slow = setTimeout(function () { toast('응시 기준을 불러오는 중입니다.'); }, 400);
+      fetch('check.json?v=' + (document.body.dataset.ver || '')).then(function (r) { if (!r.ok) throw r; return r.json(); })
+        .then(function (j) { rules = j; }).catch(function () {}).then(function () { clearTimeout(slow); done(rules); });
+    }
+    function fold() {
+      Array.prototype.forEach.call(list.children, function (li, i) { li.classList.toggle('hide', !open && i >= 9); });
+      all.textContent = open ? '접기' : '나머지 ' + all.dataset.n + '개 보기'; all.setAttribute('aria-expanded', open);
+    }
+    function run() {
+      var me = {}, mine = ++turn; keys.forEach(function (k) { me[k] = sel(k).value; });
+      load(function (j) {
+        if (mine !== turn) return;
+        if (!j) { keys.forEach(function (k) { sel(k).value = first[k]; }); toast('응시 기준을 불러오지 못했습니다. 잠시 뒤 다시 골라 주세요.'); return; }
+        put(MEKEY, JSON.stringify(me));
+        var n = { ok: 0, ask: 0, no: 0 };
+        list.innerHTML = '';
+        j.certs.forEach(function (c) {
+          var r = j.rules[[c.level, me.edu, me.career, me.have, c.group === me.field ? 1 : 0].join('|')], li = el('li', r[0]);
+          n[r[0]]++;
+          var a = el('a'); a.href = 'cert/' + c.code + '.html'; a.append(el('b', null, c.name), el('span', 'why', j.texts[r[1]]));
+          var src = el('a', 'srcn num', '답변 ' + c.n + '편'); src.href = c.src;
+          li.append(el('span', 'mk', MARK[r[0]]), a, src); list.append(li);
+        });
+        fold();
+        var big = document.getElementById('okn'); big.textContent = n.ok; big.append(el('small', null, '/' + j.certs.length));
+        var tail = n.ask && n.no ? ' ' + n.ask + '개는 확인이 필요하고 ' + n.no + '개는 아직 볼 수 없습니다.' : n.ask ? ' ' + n.ask + '개는 확인이 필요합니다.' : n.no ? ' ' + n.no + '개는 아직 볼 수 없습니다.' : '';
+        document.getElementById('oks').textContent = 'AI가 말한 국가기술자격 ' + j.certs.length + '개 중 ' + n.ok + '개를 지금 볼 수 있습니다.' + tail;
+        var names = j.certs.filter(function (c) { return c.level !== '없음'; }).slice(0, 3).map(function (c) { return c.name; }).join(', ');
+        document.getElementById('askt').textContent = '나는 ' + j.edu[me.edu] + '이고 전공(경력) 분야는 ' + me.field + '야. 관련 실무 경력은 ' +
+          (me.career === '0' ? '없어' : me.career === '4' ? '4년 이상이야' : me.career + '년이야') + '. 가진 국가기술자격은 ' +
+          (me.have === '0' ? '없어' : sel('have').selectedOptions[0].text + '야') + '. ' + names + ' 시험을 지금 볼 수 있는지, 못 보면 언제부터 볼 수 있는지 큐넷 응시자격 기준으로 알려 줘.';
+      });
+    }
+    keys.forEach(function (k) { sel(k).addEventListener('change', run); });
+    all.addEventListener('click', function () { open = !open; fold(); });
+    document.getElementById('copyask').addEventListener('click', function () {
+      var t = document.getElementById('askt').textContent;
+      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject())
+        .then(function () { toast('질문을 복사했습니다. 쓰는 AI에 붙여넣으세요.'); }, function () { toast('질문을 길게 눌러 복사해 주세요.'); });
+    });
+    try {  //다시 왔을 때 지난번 조건 그대로
+      var was = JSON.parse(get(MEKEY, 'null'));
+      if (was) { keys.forEach(function (k) { sel(k).value = was[k]; if (sel(k).selectedIndex < 0) sel(k).value = first[k]; }); run(); }
+    } catch (e) {}
+  })();
+
   //지금 보는 구역을 위쪽 메뉴에 표시
   (function () {
     var links = Array.prototype.slice.call(document.querySelectorAll('.bar nav a')), home = document.querySelector('.hero');
     if (!home) return;
-    var spots = links.map(function (a) { return { a: a, el: a.hash ? document.getElementById(a.hash.slice(1)) : null }; })
+    //지금 쪽에 있는 구역만 따라감 (나이대 쪽은 '또래 순위'가 첫 구역)
+    var here = links.filter(function (a) { return onAge ? /\/age\//.test(a.pathname) : a.pathname === location.pathname || a.pathname === location.pathname + 'index.html'; });
+    var spots = here.map(function (a) { return { a: a, el: a.hash ? document.getElementById(a.hash.slice(1)) : null }; })
       .filter(function (x) { return x.el; });
-    var first = links[0], wait = false;
+    var first = here.filter(function (a) { return !a.hash; })[0] || links[0], wait = false;
     function mark() {
       wait = false;
       var now = first, line = innerHeight * 0.35;
       spots.forEach(function (x) { if (x.el.getBoundingClientRect().top <= line) now = x.a; });
-      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) now = spots[spots.length - 1].a;
+      if (spots.length && innerHeight + scrollY >= document.documentElement.scrollHeight - 4) now = spots[spots.length - 1].a;
       links.forEach(function (a) {
         a.classList.toggle('on', a === now);
         if (a === now) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');

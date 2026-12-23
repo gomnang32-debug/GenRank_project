@@ -1,8 +1,8 @@
 /*자격증 레이더 화면 규칙
   바탕은 종이색 한 가지, 녹색은 첫 화면·1위·선택한 것에만, 금색은 녹색 위 숫자에만 씀
   제목과 숫자는 SUIT, 본문은 Pretendard, 글자 크기는 14·16·18·20·24·36·56·92 (휴대폰은 12·28·72 추가)
-  정보 순서: 결론 숫자 → 빠진 자격증과 할 일 → 순위 연결선 → 두 갈래 비교 → 나이대별 → 찾기 → 전체 목록
-  휴대폰(760px 이하): 메뉴는 엄지가 닿는 아래, 고르는 칸은 한 줄에 하나, 연결선 오른쪽은 순위만*/
+  첫 화면 순서: 내 조건 고르기 → 볼 수 있는 수 → 자격증마다 이유 → AI가 빠뜨린 말 → 다시 물을 질문 → 또래 순위
+  휴대폰(760px 이하): 메뉴는 엄지가 닿는 아래, 고르는 칸은 한 줄에 둘, 자격증 목록은 이유를 이름 아래로*/
 
 /*글꼴 (제목·숫자 SUIT, 본문 Pretendard)*/
 @font-face{font-family:"SUIT Variable";font-weight:100 900;font-display:swap;
@@ -454,7 +454,7 @@ footer{max-width:none;width:min(1176px,100% - 64px);padding-left:0;padding-right
   footer{width:calc(100% - 32px)}
   .bar nav a{height:52px;padding:0;font-size:12px}
   .bar nav a.on::after{inset:-4px 22% auto}
-  .bar nav a[href*="#list"],.bar nav a[href*="#about"]{display:none}
+  .bar nav a[href*="#omit"],.bar nav a[href*="#about"]{display:none}
   .bar nav a:last-child{display:flex}
   .hero{gap:18px;padding:22px 16px 16px}
   .tabs{margin-top:16px}
@@ -524,3 +524,47 @@ footer{max-width:none;width:min(1176px,100% - 64px);padding-left:0;padding-right
   .sb ul li a{justify-content:flex-end}
 }
 .cname{overflow-wrap:anywhere}
+
+/*첫 화면: 응시 확인*/
+.me{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:24px}
+.me label>span{display:block;margin-bottom:6px;font-size:14px;color:var(--onsub)}
+.me select{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.28);color:var(--on);text-overflow:ellipsis}
+.me option{background:var(--card);color:var(--ink)}
+.exams{list-style:none;margin:0;padding:0}
+.exams li{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:4px 14px;align-items:center;min-height:56px;padding:6px 0;border-top:1px solid rgba(255,255,255,.14)}
+.exams li.hide{display:none}
+.exams a{text-decoration:none}
+.exams a:hover b,.exams .srcn:hover{text-decoration:underline}
+.exams b{display:block;font-size:16px;line-height:1.35}
+.why{display:block;font-size:14px;line-height:1.45;color:var(--onsub)}
+.exams .srcn{font-size:14px;color:var(--onsub);white-space:nowrap}
+.mk{justify-self:start;font-size:14px;font-weight:700;line-height:28px;padding:0 8px;border:1px solid transparent;border-radius:6px;white-space:nowrap}
+.ok .mk{background:var(--gold);color:#1d2f27}
+.ask .mk{border-color:var(--gold);color:var(--gold)}
+.no .mk{border-color:rgba(255,255,255,.28);color:var(--onsub)}
+.no b{color:var(--onsub)}
+.allx{min-height:44px;margin:4px 0 0;padding:0;border:0;background:none;color:var(--gold);font-weight:700}
+/*AI가 빠뜨린 말*/
+.omits{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:20px;padding:28px}
+.mbars,.quotes,.can{list-style:none;margin:8px 0 0;padding:0}
+.mbars li{display:grid;grid-template-columns:112px 1fr auto;gap:14px;align-items:center;min-height:48px;border-top:1px solid var(--line)}
+.mbars li:first-child,.quotes li:first-child{border-top:0}
+.mbar{height:12px;border-radius:3px;background:var(--track);overflow:hidden}
+.mbar i{display:block;height:100%;background:var(--low)}
+.quotes li{padding:14px 0;border-top:1px solid var(--line)}
+.quotes p{margin:0;text-wrap:pretty}
+.quotes small{display:block;margin-top:4px;font-size:14px;color:var(--sub)}
+.again{margin-top:20px;padding:28px}
+.again p{margin:0;font-size:18px;line-height:1.6;text-wrap:pretty}
+.again .btn{flex:0 1 220px}
+.can li{padding:10px 0;border-top:1px solid var(--line)}
+@media (max-width:760px){
+  .me{gap:10px;margin-top:16px}
+  .exams li{grid-template-columns:minmax(0,1fr) auto;padding:10px 0}
+  .exams li>a:first-of-type{grid-column:1/-1;grid-row:2}
+  .omits{grid-template-columns:1fr;gap:24px;padding:20px 16px}
+  .mbars li{grid-template-columns:104px 1fr auto;gap:10px}
+  .again{padding:20px 16px}
+  .again p{font-size:16px}
+  .again .btn{flex:1 1 140px}
+}
