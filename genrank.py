@@ -43,6 +43,7 @@ def question(key, slug):
 
 #답변 원문 관련 (원문은 저장하지 않고, 어떤 자격증을 말했는지와 응시 조건을 적었는지만 남김)
 ANSWERS = "data/answers.json"
+FORM = 2                                          #뽑는 방식이 바뀌면 올려서 처음부터 다시 받음
 KEEP = 9                                          #몇 주치 답변을 볼지
 ASK = ("learning-best-general", "learning-best-general-2")
 COND = re.compile(r"응시\s*(?:자격|요건|조건|제한)|자격\s*요건|응시가?\s*제한|(?:학력|경력|학과|전공)[^.\n|]{0,25}(?:필요|요건|충족|제한|갖춰|있어야|따져|확인)"
@@ -57,9 +58,10 @@ def clean(text):
 def read_answer(text, names):
     body, rest, found = clean(text), clean(text), []
     for n in names:                               #긴 이름부터 찾고 지워서 겹쳐 세지 않음
-        if n in rest:
+        look = re.sub(r"(?<=\D)(?=\d)", lambda m: r"\s*", n)  #"직업상담사 2급"처럼 띄어 쓴 것도 찾음
+        if re.search(look, rest):
             found.append(n)
-            rest = rest.replace(n, "#")
+            rest = re.sub(look, "#", rest)
     hard = [n for n in found if n.endswith("기사")]    #기사와 산업기사만 응시 조건이 있음
     cond = bool(COND.search(body))
     line = ""
@@ -76,7 +78,8 @@ def answers(key, weeks):
     old = []
     if os.path.exists(ANSWERS):
         with open(ANSWERS, encoding="utf-8") as f:
-            old = json.load(f)["answers"]
+            saved = json.load(f)
+        old = saved["answers"] if saved.get("form") == FORM else []
     weeks = weeks[-KEEP:]
     out = [a for a in old if a["week"] in weeks]
     have = {(a["q"], a["week"]) for a in out}
@@ -92,7 +95,7 @@ def answers(key, weeks):
             for r in res.get("responses") or []:
                 if r.get("response_text"):
                     out.append({"q": slug, "week": w, "ai": r["model_id"], **read_answer(r["response_text"], names)})
-    save(ANSWERS, {"weeks": weeks, "answers": out})
+    save(ANSWERS, {"form": FORM, "weeks": weeks, "answers": out})
     print(f"저장: {ANSWERS} (답변 {len(out)}편)")
 
 
