@@ -39,6 +39,25 @@ def load_json(path):
         return json.load(f)
 
 
+def add_rounds(data):
+    #공공데이터에 내년 정기시험이 아직 없으면 시행계획 공고의 날짜로 채움. 올해 그 회차를 시행한 종목만, 상시시험은 뺌
+    plan = load_json("data/rounds.json")
+    data["rounds"] = plan
+    for c in data["certs"]:
+        now = [s for s in c["schedule"] if f"({data_year(plan)}년도" in s["round"]]
+        kind = "기능사" if any("기능사 (" in s["round"] for s in now) else "기사" if any("자격 기사 (" in s["round"] for s in now) else None
+        nos = {int(m.group(1)) for s in now if (m := re.search(r"제(\d+)회", s["round"]))}
+        c["always"] = len(nos) > 4
+        if not kind or c["always"] or tidy(c["name"]) in plan["skip"] or any(f"({plan['year']}년도" in s["round"] for s in c["schedule"]):
+            continue
+        c["schedule"] = c["schedule"] + [{"round": f"국가기술자격 {kind} ({plan['year']}년도 제{x['no']}회)", **{k: v for k, v in x.items() if k != "no"}}
+                                         for x in plan[kind] if x["no"] in nos]
+
+
+def data_year(plan):
+    return plan["year"] - 1
+
+
 def load_data():
     path = "data/data.json"
     if not os.path.exists(path):
@@ -50,7 +69,7 @@ def load_data():
     data["age_groups"] = [a for a in data["age_groups"] if has(a)]
     #내용이 바뀌면 주소도 바뀌어 브라우저가 옛 화면 파일을 쓰지 않음
     mark = hashlib.md5(data["updated"].encode())
-    for name in ("static/style.css", "static/app.js", "check.py"):
+    for name in ("static/style.css", "static/app.js", "check.py", "data/rounds.json"):
         with open(name, "rb") as f:
             mark.update(f.read())
     if os.path.exists("data/genrank.json"):
@@ -59,6 +78,7 @@ def load_data():
         mark.update(text.encode())
         link_answers(data, load_json("data/genrank.json"))
     data["ver"] = mark.hexdigest()[:8]
+    add_rounds(data)
     data["said"] = said(data)
     return data
 
@@ -277,7 +297,7 @@ def page(title, desc, path, body, data, now, noindex=False, og=None):
 <button class="theme" type="button" aria-label="어두운 화면 켜기·끄기">{svg('moon')}</button></div></header>
 <main>{body}</main>
 <footer><p>AI 언급 순위 출처: <a href="{GENRANK_PAGE}">GenRank.com</a> {esc(data['week'])} 측정 주</p>
-<p>실제 취득 한국산업인력공단 국가자격취득자 현황 {esc(data['stat_year'])}년</p></footer>
+<p>실제 취득 한국산업인력공단 국가자격취득자 현황 {esc(data['stat_year'])}년</p><p><a href="https://github.com/gomnang32-debug/GenRank_project">GitHub에서 코드 보기</a></p></footer>
 <script src="{root}app.js?v={data['ver']}"></script></body></html>"""
 
 
@@ -525,7 +545,7 @@ def picks_bar(data):
 
 def method(data):
     return (f"<section class='sec method' id='about'><h2>데이터 출처와 계산 기준</h2>{when_note(data)}<dl>"
-            f"<div><dt>응시 가능 여부</dt><dd>국가기술자격법 시행령 별표 4의2의 학력, 경력, 자격 기준으로 판정합니다. 관련 학과와 유사 직무분야 인정, 기술훈련과정, 외국 자격은 반영하지 못합니다. "
+            f"<div><dt>응시 가능 여부</dt><dd>국가기술자격법 시행령 별표 4의2의 학력, 경력, 자격 기준으로 판정합니다. 학력과 경력은 회차마다 정해진 심사기준일(필기시험 마지막 날)에 따지고, 학년은 3월 1일에 오르는 것으로 계산합니다. 휴학이나 학적 변동, 관련 학과와 유사 직무분야 인정, 기술훈련과정, 외국 자격은 반영하지 못합니다. "
             f"참고용이며 최종 판단은 <a href='{SELF_CHECK}'>큐넷</a>에서 하세요.</dd></div>"
             f"<div><dt>응시 조건을 말했는지</dt><dd>답변에 응시자격, 학력·경력 요건, 관련 학과 같은 말이 한 번이라도 있으면 말한 것으로 셉니다. 종목마다 따로 말했는지는 구분하지 않습니다.</dd></div>"
             f"<div><dt>AI 언급 순위</dt><dd>GenRank.com의 질문별 답변 집계를 씁니다. 최근 4주 동안 더 많은 AI가, 더 앞에서 말한 자격증일수록 순위가 높습니다. GenRank.com이 공개한 계산식에 따라 이 사이트에서 질문별로 다시 계산한 순위라 GenRank.com의 분야 전체 순위와 다릅니다. "
@@ -561,7 +581,7 @@ def by_age(data, only):
     title = f"{who(only)} 자격증 취득 순위와 AI 언급 비교 · {TITLE}" if only else f"{TITLE} · AI가 주목한 자격증, 사람들은 실제로 무엇을 땄을까"
     if only:
         body = re.sub(r"href='(cert|age)/", r"href='../\1/", body)
-    return page(title, desc, path, body, data, "age/20.html")
+    return page(title, desc, path, body, data, "age/20.html", og=f"og/age-{path[4:-5]}.png" if f"age-{path[4:-5]}" in OG else None)
 
 
 #응시 확인 관련 (첫 화면)
@@ -610,19 +630,62 @@ def quotes(miss):
     return out[:3]
 
 
-MARK = {"ok": "볼 수 있음", "ask": "확인 필요", "no": "아직"}
+MARK = {"ok": "볼 수 있음", "soon": "3월부터", "ask": "확인 필요", "no": "아직"}
+
+
+def md(day):
+    return f"{int(day[5:7])}월 {int(day[8:])}일"
+
+
+def md_span(a, b):
+    return f"{md(a)}~{int(b[8:])}일" if a[:7] == b[:7] else f"{md(a)}~{md(b)}"
+
+
+def round_no(s):
+    m = re.search(r"제(\d+)회", s["round"])
+    return m.group(1) if m else ""
+
+
+def next_round(c, start=""):
+    #아직 접수할 수 있고, 응시자격을 따지는 날(필기 마지막 날)이 start 뒤인 첫 회차
+    today = date.today().isoformat()
+    got = [s for s in clean_rounds(c["schedule"]) if (s.get("recv_end") or "") >= today and (s.get("base") or s.get("exam_end") or "") >= start]
+    return min(got, key=lambda s: s["recv_start"], default=None)
 
 
 def exam_rows(info, edu, field, career, have):
-    out, count = "", {"ok": 0, "ask": 0, "no": 0}
+    out, count, picks = "", {"ok": 0, "soon": 0, "ask": 0, "no": 0}, []
     for i, r in enumerate(info["rows"]):
         c = r["c"]
-        st, why = check.judge(r["level"], edu, career, have, group_of(c) == field)
+        same = group_of(c) == field
+        st, why, k = check.plan(r["level"], edu, career, have, same)
         count[st] += 1
+        s = next_round(c, check.march(k).isoformat() if k else "") if st != "no" else None
+        if s and st in ("ok", "soon"):
+            picks.append(((st != "soon", r["level"] == "없음", not same, s["recv_start"], -r["n"]), r, st, s))
+        when = (f"<span class='nxt num'>{round_no(s)}회 원서접수 {md_span(s['recv_start'], s['recv_end'])}</span>" if s
+                else "<span class='nxt'>연중 상시시험, 큐넷에서 접수</span>" if c.get("always") and st == "ok" else "")
         out += (f"<li class='{st}{' hide' if i >= EXAMS else ''}' data-code='{esc(c['code'])}'><span class='mk'>{MARK[st]}</span>"
-                f"<a href='cert/{esc(c['code'])}.html'><b>{esc(r['name'])}</b><span class='why'>{why}</span></a>"
+                f"<a href='cert/{esc(c['code'])}.html'><b>{esc(r['name'])}</b><span class='why'>{why}</span>{when}</a>"
                 f"<a class='srcn num' href='{esc(gr_link(c))}'>답변 {r['n']}편</a></li>")
-    return out, count
+    best = min(picks, key=lambda x: x[0], default=None)
+    return out, count, best and best[1:]
+
+
+def near(best, edu):
+    #가장 먼저 챙길 원서접수 하나
+    if not best:
+        return "<p class='nt'>고른 조건으로 접수할 수 있는 다음 회차가 아직 공고되지 않았습니다.</p>"
+    r, st, s = best
+    span_text = f"<b class='num'>{md_span(s['recv_start'], s['recv_end'])}</b>"
+    if st == "soon":
+        text = (f"<b>{esc(r['name'])}</b>, 지금은 안 되지만 {round_no(s)}회는 볼 수 있습니다. 원서접수는 {span_text}이고, "
+                f"응시자격은 {md(s.get('base') or s['exam_end'])} 기준이라 그때 {check.YEAR[check.UP[edu]]}이면 됩니다.")
+    else:
+        text = f"<b>{esc(r['name'])}</b> {round_no(s)}회 원서접수는 {span_text}입니다."
+    payload = esc(json.dumps({"name": r["name"], **s}, ensure_ascii=False))
+    return (f"<p class='nt'>{text}</p><div class='next'><button type='button' class='btn ics' data-s='{payload}'>접수일 캘린더에 넣기</button>"
+            f"<button type='button' class='btn save' data-code='{esc(r['c']['code'])}' aria-pressed='false'>보관함에 넣기</button></div>")
 
 
 def ask_text(rows, edu, field, career, have):
@@ -634,13 +697,16 @@ def ask_text(rows, edu, field, career, have):
             f"못 보면 언제부터 볼 수 있는지 큐넷 응시자격 기준으로 알려 줘.")
 
 
-EXAMS = 9                                         #첫 화면에 펼쳐 둘 자격증 수
+EXAMS = 8                                         #첫 화면에 펼쳐 둘 자격증 수
 
 
-def home(data):
+WHO = {e: f"who/{e}.html" for e, _ in check.EDU}
+
+
+def home(data, only=None):
     info = data["said"]
-    edu, field, career, have = "u3", GROUPS[0][0], 0, 0
-    rows, count = exam_rows(info, edu, field, career, have)
+    edu, field, career, have = only or "u3", GROUPS[0][0], 0, 0
+    rows, count, best = exam_rows(info, edu, field, career, have)
     total, hard, miss = len(info["rows"]), info["hard"], len(info["miss"])
     day = lambda w: f"{int(w[5:7])}월 {int(w[8:])}일"
     period = f"{day(info['weeks'][0])} 주부터 {day(info['weeks'][-1])} 주까지"
@@ -654,38 +720,50 @@ def home(data):
     bars = "".join(f"<li><a href='cert/{esc(r['c']['code'])}.html'>{esc(r['name'])}</a><span class='mbar' aria-hidden='true'><i style='width:{round(r['miss'] / r['n'] * 100)}%'></i></span>"
                    f"<b class='num'>{r['n']}편 중 {r['miss']}편</b></li>" for r in bad)
     said_so = "".join(f"<li><p>“{esc(a['line'])}”</p><small>{ai_name(a['ai'])}, <a href='{q_link(a['q'])}'>{day(a['week'])} 측정 주 답변</a></small></li>" for a in quotes(info["miss"]))
-    base_views = {age: view(data, age) for age in data["age_groups"]}
-    results = {age: analyse(base_views[age], age) for age in data["age_groups"]}
     body = (f"<div class='dday' id='dday' hidden></div><section class='hero exam'><div class='hl'><h1>AI가 말한 자격증,<br>나는 시험을 볼 수 있을까?</h1>"
             f"<p class='lead'>기사와 산업기사는 필기에 붙어도 응시자격이 안 되면 무효가 됩니다. 원서를 내기 전에 확인하세요.</p>{form}"
             f"<div class='score' aria-live='polite'><p class='big num' id='okn'>{count['ok']}<small>/{total}</small></p>"
             f"<p class='say' id='oks'>{ok_say(count, total)}</p></div>"
-            f"<div class='next'><a class='btn' href='#again'>내 조건으로 AI에게 다시 묻기</a><a class='btn ghost' href='{SELF_CHECK}' target='_blank' rel='noopener'>큐넷에서 확인</a></div></div>"
+            f"<div class='near' id='near'>{near(best, edu)}</div></div>"
             f"<div class='hr'><p class='sh'>AI 답변에 많이 나온 순서</p><ol class='exams' id='exams'>{rows}</ol>"
             f"<button type='button' class='allx' id='allx' data-n='{total - EXAMS}'>나머지 {total - EXAMS}개 보기</button>"
-            f"<p class='srcl'>{src}. 응시자격은 국가기술자격법 시행령 기준입니다.</p></div></section>"
+            f"<p class='srcl'>{src}. 응시자격은 국가기술자격법 시행령, 2027년 접수일은 <a class='srcq' href='{esc(data['rounds']['notice'])}'>시행계획 공고</a> 기준입니다.</p></div></section>"
             f"<section class='sec omit' id='omit'><h2>AI는 응시 조건을 자주 빠뜨립니다</h2>"
             f"<p class='rule'>기사나 산업기사를 말한 AI 답변 <b class='num'>{hard}편</b> 가운데 <b class='num'>{miss}편</b>은 학력이나 경력 조건이 있다는 말을 하지 않았습니다. {period} 두 질문의 답변 {len(info['answers'])}편을 모두 확인해 셌습니다.</p>"
             f"<div class='box omits'><div><h3>조건을 말하지 않은 답변</h3><ol class='mbars'>{bars}</ol></div>"
             f"<div><h3>실제 답변</h3><ul class='quotes'>{said_so}</ul></div></div><p class='rule'>{src}</p></section>"
             f"<section class='sec' id='again'><h2>AI에게 이렇게 다시 물어보세요</h2><p class='rule'>위에서 고른 내 조건을 넣은 질문입니다. 답을 받으면 큐넷 자가진단으로 한 번 더 확인하세요.</p>"
-            f"<div class='box again'><p id='askt'>{esc(ask_text(info['rows'], edu, field, career, have))}</p><div class='acts'><button type='button' class='btn' id='copyask'>질문 복사</button>"
+            f"<div class='box again'><p id='askt'>{esc(ask_text(info['rows'], edu, field, career, have))}</p><div class='acts'><button type='button' class='btn' id='copyask'>질문 복사</button><button type='button' class='btn ghost' id='sendme'>내 결과 링크 복사</button>"
             f"<a class='btn ghost' href='{SELF_CHECK}' target='_blank' rel='noopener'>큐넷에서 응시자격 확인</a></div></div></section>"
-            f"{sheet_table(data, results, '')}{weekly(data)}{asked(data)}{method(data)}")
+            f"{others(edu)}{asked(data)}{method(data)}")
     with open(f"{OUT}/check.json", "w", encoding="utf-8") as f:   #조건을 바꿀 때 읽는 판정표
-        json.dump({**check.table(), "edu": dict(check.EDU), "show": EXAMS,
-                   "certs": [{"code": r["c"]["code"], "name": r["name"], "level": r["level"], "group": group_of(r["c"]), "n": r["n"], "src": gr_link(r["c"])}
+        json.dump({**check.table(), "edu": dict(check.EDU), "up": {e: check.YEAR[u] for e, u in check.UP.items()}, "show": EXAMS,
+                   "certs": [{"code": r["c"]["code"], "name": r["name"], "level": r["level"], "group": group_of(r["c"]), "n": r["n"], "src": gr_link(r["c"]), "always": bool(r["c"].get("always")),
+                              "rounds": [s for s in clean_rounds(r["c"]["schedule"]) if (s.get("recv_end") or "") >= date.today().isoformat()]}
                              for r in info["rows"]]}, f, ensure_ascii=False)
     desc = (f"AI가 말한 자격증 {total}개를 내 학력과 경력으로 지금 볼 수 있는지 확인합니다. "
             f"기사·산업기사를 말한 AI 답변 {hard}편 중 {miss}편은 응시 조건을 적지 않았습니다.")
+    if only:
+        label = dict(check.EDU)[only]
+        soon = f" {best[0]['name']} {round_no(best[2])}회 원서접수는 {md_span(best[2]['recv_start'], best[2]['recv_end'])}입니다." if best else ""
+        body = re.sub(r"href='(cert|age|who|index)", r"href='../\1", body)
+        return page(f"{label}이 볼 수 있는 자격증 시험 · {TITLE}" if not label.endswith("이하") else f"고졸 이하 학력으로 볼 수 있는 자격증 시험 · {TITLE}",
+                    f"{label}: AI가 말한 국가기술자격 {total}개 중 {count['ok']}개를 지금 볼 수 있습니다.{soon}", WHO[only], body, data, "index.html",
+                    og=f"og/who-{only}.png" if f"who-{only}" in OG else None)
     return page(f"{TITLE} · AI가 말한 자격증, 나는 시험을 볼 수 있을까?", desc, "index.html", body, data, "index.html")
 
 
+def others(edu):
+    #학력마다 따로 열리는 주소
+    links = "".join(f"<li><a href='{WHO[e]}'{' aria-current=page' if e == edu else ''}>{esc(n)}</a></li>" for e, n in check.EDU)
+    return (f"<section class='sec' id='who'><h2>다른 학력으로 보기</h2><ul class='whos'>{links}</ul>"
+            f"<p class='rule'>내 또래가 실제로 많이 딴 자격증은 <a href='age/20.html'>또래 순위</a>에서 볼 수 있습니다.</p></section>")
+
+
 def ok_say(count, total):
-    rest = [f"{count['ask']}개는 확인이 필요" if count["ask"] else "", f"{count['no']}개는 아직" if count["no"] else ""]
-    rest = [x for x in rest if x]
-    tail = "" if not rest else (f" {rest[0]}하고 {rest[1]} 볼 수 없습니다." if len(rest) == 2 else f" {rest[0]}{'합니다' if count['ask'] else ' 볼 수 없습니다'}.")
-    return f"AI가 말한 국가기술자격 {total}개 중 {count['ok']}개를 지금 볼 수 있습니다.{tail}"
+    rest = ", ".join(x for x in (f"3월부터 {count['soon']}개" if count["soon"] else "", f"확인 필요 {count['ask']}개" if count["ask"] else "",
+                                 f"아직 {count['no']}개" if count["no"] else "") if x)
+    return f"AI가 말한 국가기술자격 {total}개 중 {count['ok']}개를 지금 볼 수 있습니다.{' 나머지는 ' + rest + '입니다.' if rest else ''}"
 
 
 #내 상황·주간 변화 관련
@@ -766,16 +844,40 @@ def situation(data):
             f"<p class='situsum' hidden></p><ol class='situlist'></ol></div></section>")
 
 
+def og_text(name, top, big, bottom):
+    #나이대·학력 쪽 공유 그림
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+    except ImportError:
+        return False
+    font = next((p for p in OG_FONTS() if p and os.path.exists(p)), None)
+    if not font:
+        return False
+    F = lambda n: ImageFont.truetype(font, n)
+    img = Image.new("RGB", (1200, 630), "#203d30")
+    d = ImageDraw.Draw(img)
+    d.text((80, 72), "자격증 레이더", font=F(32), fill="#d4ad63")
+    for i, line in enumerate(top):
+        d.text((80, 140 + i * 84), line, font=F(64), fill="#ffffff")
+    d.text((80, 340), big, font=F(130), fill="#d4ad63")
+    d.text((80, 530), bottom, font=F(32), fill="#c3cec8")
+    img.save(f"{OUT}/og/{name}.png")
+    OG.add(name)
+    return True
+
+
+def OG_FONTS():
+    return [os.environ.get("OG_FONT", ""), "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
+            "/usr/share/fonts/truetype/noto/NotoSansCJK-Bold.ttc", "C:/Windows/Fonts/malgunbd.ttf", "/System/Library/Fonts/AppleSDGothicNeo.ttc"]
+
+
 def og_image(data, c, ranks):
     #자격증마다 공유용 그림 (Pillow와 한글 글꼴이 있을 때만)
     try:
         from PIL import Image, ImageDraw, ImageFont
     except ImportError:
         return False
-    paths = [os.environ.get("OG_FONT", ""), "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
-             "/usr/share/fonts/truetype/noto/NotoSansCJK-Bold.ttc", "C:/Windows/Fonts/malgunbd.ttf",
-             "/System/Library/Fonts/AppleSDGothicNeo.ttc"]
-    font = next((p for p in paths if p and os.path.exists(p)), None)
+    font = next((p for p in OG_FONTS() if p and os.path.exists(p)), None)
     if not font:
         return False
     F = lambda n: ImageFont.truetype(font, n)
@@ -792,7 +894,8 @@ def og_image(data, c, ranks):
              (620, "AI 답변 속 언급", (lambda k: f"{k[0]}위" if k else "없음")(data["answers"][(question_of(age), "all")].get(tidy(c["name"]))), "#d5aa62")):
         d.text((x, 318), k, font=F(32), fill="#c3cec8")
         d.text((x, 362), v, font=F(120), fill=col)
-    d.text((80, 540), f"{who(age)} 취득자 {n:,}명", font=F(30), fill="#c3cec8")
+    rule = {"없음": "학력·경력 제한 없음", "산업기사": "관련 학과 3학년부터 또는 실무 2년", "기사": "관련 학과 4학년부터 또는 실무 4년"}.get(check.level(c["name"]))
+    d.text((80, 540), f"응시자격  {rule}" if rule else f"{who(age)} 취득자 {n:,}명", font=F(30), fill="#c3cec8")
     img.save(f"{OUT}/og/{c['code']}.png")
     return True
 
@@ -870,7 +973,7 @@ def who_can(data, c):
         return ""
     lines = {"없음": ["학력, 경력, 나이와 상관없이 볼 수 있습니다."],
              "산업기사": ["관련 학과 전문대 졸업 또는 마지막 학년", "관련 학과 4년제에서 전체 과정의 절반을 마친 사람 (보통 3학년부터)", "기능사를 딴 뒤 같은 분야 실무 1년", "같은 분야 실무 2년", "학점은행제 41학점 이상 (관련 전공)"],
-             "기사": ["관련 학과 4년제 졸업 또는 마지막 학년", "산업기사를 딴 뒤 같은 분야 실무 1년", "기능사를 딴 뒤 같은 분야 실무 3년", "같은 분야 실무 4년", "관련 학과 3년제 졸업 뒤 실무 1년, 2년제 졸업 뒤 실무 2년", "학점은행제 106학점 이상 (관련 전공)"]}[lv]
+             "기사": ["관련 학과 4년제 졸업 또는 마지막 학년 (필기시험 마지막 날 기준)", "산업기사를 딴 뒤 같은 분야 실무 1년", "기능사를 딴 뒤 같은 분야 실무 3년", "같은 분야 실무 4년", "관련 학과 3년제 졸업 뒤 실무 1년, 2년제 졸업 뒤 실무 2년", "학점은행제 106학점 이상 (관련 전공)"]}[lv]
     r = next((x for x in data["said"]["rows"] if tidy(x["name"]) == tidy(re.sub(r"\(.*\)", "", c["name"]))), None)
     fact = (f"<p class='rule'>이 자격증을 말한 AI 답변 {r['n']}편 중 {r['miss']}편은 응시 조건을 적지 않았습니다. {source(data, 'both')}</p>" if r and lv != "없음" else "")
     lead = "" if lv == "없음" else "<p class='rule'>아래 가운데 하나만 맞으면 됩니다.</p>"
@@ -922,7 +1025,7 @@ def detail(data, c, ranks):
         listed = False
         tickets = (f"<li class='empty'>지금 접수할 수 있는 회차가 없습니다. 다음 일정은 "
                    f"<a href='{QNET_PAGE}' target='_blank' rel='noopener'>큐넷</a>에서 확인하세요.</li>")
-    sched_note = (f"<p class='src'>한국산업인력공단 시험일정 공공데이터의 {esc(grade_name)} 등급 필기 일정입니다. "
+    sched_note = (f"<p class='src'>한국산업인력공단 시험일정 공공데이터와 <a href='{esc(data['rounds']['notice'])}' target='_blank' rel='noopener'>2027년 시행계획 공고</a>의 필기 일정입니다. "
                   f"종목마다 시행 회차가 다를 수 있으니 접수 전 <a href='{QNET_PAGE}' target='_blank' rel='noopener'>큐넷</a>에서 확인하세요.</p>")
     if not listed:
         sched_note = ""
@@ -951,9 +1054,13 @@ def detail(data, c, ranks):
 <section class="box wide"><h2>다가오는 시험</h2><ul class="tickets">{tickets}</ul>{sched_note}</section>
 </div>"""
     a = c["ages"].get("20대") or {}
-    desc = (f"{c['name']}: 20대 취득 {a['recv']:,}명, {ai_text(c, total)}. {span(data)} 나이대별 취득자 수와 다음 시험 일정."
+    lv, s0 = check.level(c["name"]), next_round(c)
+    rule = {"없음": "학력·경력 제한 없음", "산업기사": "관련 학과 3학년부터 또는 실무 2년", "기사": "관련 학과 4학년부터 또는 실무 4년"}.get(lv)
+    when = f"{round_no(s0)}회 원서접수 {md_span(s0['recv_start'], s0['recv_end'])}. " if s0 and s0.get("recv_start") else ""
+    desc = (f"{c['name']} 응시자격: {rule}. {when}20대 취득 {a.get('recv') or 0:,}명, {ai_text(c, total)}." if rule else
+            f"{c['name']}: 20대 취득 {a['recv']:,}명, {ai_text(c, total)}. {span(data)} 나이대별 취득자 수와 다음 시험 일정."
             if a.get("recv") else f"{c['name']} 나이대별 취득 통계와 다음 시험 일정.")
-    return page(f"{c['name']} · {TITLE}", desc, f"cert/{c['code']}.html", body, data, "",
+    return page(f"{c['name']} 응시자격과 시험일정 · {TITLE}", desc, f"cert/{c['code']}.html", body, data, "",
                 og=f"og/{c['code']}.png" if c["code"] in OG else None)
 
 
@@ -961,7 +1068,7 @@ def saved(data):
     body = """<section class="intro"><h1>보관함</h1><p class="lede">보관한 자격증의 다음 원서접수일을 확인하세요. 목록은 지금 쓰는 브라우저에만 저장됩니다.</p></section>
 <ol class="grid" id="savedList"><li class="empty">보관한 자격증이 없습니다. 카드 오른쪽 위 책갈피를 눌러 보관하세요.</li></ol>
 <noscript><p class="notice">보관함은 자바스크립트가 켜져 있어야 보입니다.</p></noscript>"""
-    return page(f"보관함 · {TITLE}", "보관한 자격증의 접수 D-day", "saved.html", body, data, "saved.html", noindex=True)
+    return page(f"보관함 · {TITLE}", "보관한 자격증의 원서접수일까지 남은 날과 AI 언급 순위", "saved.html", body, data, "saved.html", noindex=True)
 
 
 def compare_page(data):
@@ -1030,6 +1137,7 @@ def main():
     os.makedirs(f"{OUT}/cert")
     os.makedirs(f"{OUT}/og")
     os.makedirs(f"{OUT}/age")
+    os.makedirs(f"{OUT}/who")
     for name in ("style.css", "app.js", "og.png"):
         shutil.copy(f"static/{name}", f"{OUT}/{name}")
     ranks = {age: ranking(data, age)[1] for age in [ALL] + data["age_groups"]}
@@ -1037,7 +1145,15 @@ def main():
     for c in data["certs"]:
         if c["code"] and og_image(data, c, ranks):
             OG.add(c["code"])
+    for age in [ALL] + data["age_groups"]:
+        r = analyse(view(data, age), age)
+        og_text(f"age-{age_page(age)[4:-5]}", [f"{people(age)} 많이 딴 자격증,", "AI도 말했을까?"], f"{len(r['hits'])}/{len(r['top'])}", f"많이 딴 {len(r['top'])}개 중 AI 답변에 나온 자격증 수")
+    for e, n in check.EDU:
+        _, cnt, best = exam_rows(data["said"], e, GROUPS[0][0], 0, 0)
+        og_text(f"who-{e}", [f"{n.split(' (')[0]},", "지금 볼 수 있는 시험은?"], f"{cnt['ok']}/{sum(cnt.values())}", "AI가 말한 국가기술자격을 내 학력과 경력으로 확인")
     pages = {"index.html": home(data), "saved.html": saved(data), "compare.html": compare_page(data)}
+    for e in WHO:
+        pages[WHO[e]] = home(data, e)
     for age in [ALL] + data["age_groups"]:
         pages[age_page(age)] = by_age(data, age)
     for c in data["certs"]:

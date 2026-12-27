@@ -1,6 +1,6 @@
 (function () {
   //위치 관련
-  var root = /\/(cert|age)\//.test(location.pathname) ? '../' : '';
+  var root = /\/(cert|age|who)\//.test(location.pathname) ? '../' : '';
   var KEY = 'cert-radar-saved', AGEKEY = 'cert-radar-age', VIEWKEY = 'cert-radar-view', THEMEKEY = 'cert-radar-theme';
 
   //저장 관련 (브라우저 저장소가 막혀 있어도 화면은 동작)
@@ -296,15 +296,13 @@
     }).join('\r\n');
     return 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//cert-radar//KO\r\n' + body + '\r\nEND:VCALENDAR\r\n';
   }
-  document.querySelectorAll('.ics').forEach(function (b) {
-    b.addEventListener('click', function () {
-      var s = JSON.parse(b.dataset.s);
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([ics(s)], { type: 'text/calendar' }));
-      a.download = s.name + '.ics';
-      a.click();
-      toast('캘린더 파일을 받았습니다. 파일을 열면 일정에 추가됩니다.');
-    });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.ics'); if (!b) return;
+    var s = JSON.parse(b.dataset.s), a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([ics(s)], { type: 'text/calendar' }));
+    a.download = s.name + '.ics';
+    a.click();
+    toast('캘린더 파일을 받았습니다. 파일을 열면 일정에 추가됩니다.');
   });
 
   //링크 공유
@@ -448,17 +446,36 @@
     var box = document.getElementById('me'); if (!box) return;
     var MEKEY = 'cert-radar-me', keys = ['edu', 'field', 'career', 'have'], open = false, rules = null, turn = 0;
     var list = document.getElementById('exams'), all = document.getElementById('allx'), first = {};
-    var MARK = { ok: '볼 수 있음', ask: '확인 필요', no: '아직' };
+    var MARK = { ok: '볼 수 있음', soon: '3월부터', ask: '확인 필요', no: '아직' };
+    var onWho = /\/who\//.test(location.pathname);
+    function md(d) { return +d.slice(5, 7) + '월 ' + +d.slice(8) + '일'; }
+    function days(s) { return md(s.recv_start) + '~' + (s.recv_start.slice(0, 7) === s.recv_end.slice(0, 7) ? +s.recv_end.slice(8) + '일' : md(s.recv_end)); }
+    function no(s) { var m = /제(\d+)회/.exec(s.round); return m ? m[1] : ''; }
+    function round(c, from) {  //접수가 남았고 응시자격 기준일이 from 뒤인 첫 회차
+      return c.rounds.filter(function (s) { return daysUntil(s.recv_end) >= 0 && (s.base || s.exam_end || '') >= from; })
+        .sort(function (a, b) { return a.recv_start.localeCompare(b.recv_start); })[0];
+    }
+    function near(best, edu, j) {
+      var box = document.getElementById('near'), p = el('p', 'nt'); box.innerHTML = ''; box.append(p);
+      if (!best) { p.textContent = '고른 조건으로 접수할 수 있는 다음 회차가 아직 공고되지 않았습니다.'; return; }
+      var c = best.c, s = best.s;
+      p.append(el('b', null, c.name));
+      if (best.st === 'soon') p.append(', 지금은 안 되지만 ' + no(s) + '회는 볼 수 있습니다. 원서접수는 ', el('b', 'num', days(s)), '이고, 응시자격은 ' + md(s.base || s.exam_end) + ' 기준이라 그때 ' + j.up[edu] + '이면 됩니다.');
+      else p.append(' ' + no(s) + '회 원서접수는 ', el('b', 'num', days(s)), '입니다.');
+      var row = el('div', 'next'), cal = el('button', 'btn ics', '접수일 캘린더에 넣기'), keep = el('button', 'btn save', '보관함에 넣기');
+      cal.type = keep.type = 'button'; cal.dataset.s = JSON.stringify(Object.assign({ name: c.name }, s)); keep.dataset.code = c.code;
+      row.append(cal, keep); box.append(row); paint();
+    }
     function sel(k) { return document.getElementById(k); }
     keys.forEach(function (k) { first[k] = sel(k).value; });
     function load(done) {
       if (rules) return done(rules);
       var slow = setTimeout(function () { toast('응시 기준을 불러오는 중입니다.'); }, 400);
-      fetch('check.json?v=' + (document.body.dataset.ver || '')).then(function (r) { if (!r.ok) throw r; return r.json(); })
+      fetch(root + 'check.json?v=' + (document.body.dataset.ver || '')).then(function (r) { if (!r.ok) throw r; return r.json(); })
         .then(function (j) { rules = j; }).catch(function () {}).then(function () { clearTimeout(slow); done(rules); });
     }
     function fold() {
-      Array.prototype.forEach.call(list.children, function (li, i) { li.classList.toggle('hide', !open && i >= 9); });
+      Array.prototype.forEach.call(list.children, function (li, i) { li.classList.toggle('hide', !open && i >= 8); });
       all.textContent = open ? '접기' : '나머지 ' + all.dataset.n + '개 보기'; all.setAttribute('aria-expanded', open);
     }
     function run() {
@@ -467,19 +484,25 @@
         if (mine !== turn) return;
         if (!j) { keys.forEach(function (k) { sel(k).value = first[k]; }); toast('응시 기준을 불러오지 못했습니다. 잠시 뒤 다시 골라 주세요.'); return; }
         put(MEKEY, JSON.stringify(me));
-        var n = { ok: 0, ask: 0, no: 0 };
+        var n = { ok: 0, soon: 0, ask: 0, no: 0 }, picks = [];
         list.innerHTML = '';
         j.certs.forEach(function (c) {
           var r = j.rules[[c.level, me.edu, me.career, me.have, c.group === me.field ? 1 : 0].join('|')], li = el('li', r[0]);
           n[r[0]]++;
-          var a = el('a'); a.href = 'cert/' + c.code + '.html'; a.append(el('b', null, c.name), el('span', 'why', j.texts[r[1]]));
+          var a = el('a'); a.href = root + 'cert/' + c.code + '.html'; a.append(el('b', null, c.name), el('span', 'why', j.texts[r[1]]));
+          var s = r[0] === 'no' ? null : round(c, j.from[r[2]]);
+          if (s) a.append(el('span', 'nxt num', no(s) + '회 원서접수 ' + days(s)));
+          else if (c.always && r[0] === 'ok') a.append(el('span', 'nxt', '연중 상시시험, 큐넷에서 접수'));
+          if (s && (r[0] === 'ok' || r[0] === 'soon')) picks.push({ c: c, s: s, st: r[0], k: [r[0] !== 'soon', c.level === '없음', c.group !== me.field, s.recv_start, -c.n] });
           var src = el('a', 'srcn num', '답변 ' + c.n + '편'); src.href = c.src;
           li.append(el('span', 'mk', MARK[r[0]]), a, src); list.append(li);
         });
         fold();
+        picks.sort(function (a, b) { for (var i = 0; i < 5; i++) if (a.k[i] !== b.k[i]) return a.k[i] < b.k[i] ? -1 : 1; return 0; });
+        near(picks[0], me.edu, j);
         var big = document.getElementById('okn'); big.textContent = n.ok; big.append(el('small', null, '/' + j.certs.length));
-        var tail = n.ask && n.no ? ' ' + n.ask + '개는 확인이 필요하고 ' + n.no + '개는 아직 볼 수 없습니다.' : n.ask ? ' ' + n.ask + '개는 확인이 필요합니다.' : n.no ? ' ' + n.no + '개는 아직 볼 수 없습니다.' : '';
-        document.getElementById('oks').textContent = 'AI가 말한 국가기술자격 ' + j.certs.length + '개 중 ' + n.ok + '개를 지금 볼 수 있습니다.' + tail;
+        var rest = [n.soon ? '3월부터 ' + n.soon + '개' : '', n.ask ? '확인 필요 ' + n.ask + '개' : '', n.no ? '아직 ' + n.no + '개' : ''].filter(Boolean).join(', ');
+        document.getElementById('oks').textContent = 'AI가 말한 국가기술자격 ' + j.certs.length + '개 중 ' + n.ok + '개를 지금 볼 수 있습니다.' + (rest ? ' 나머지는 ' + rest + '입니다.' : '');
         var names = j.certs.filter(function (c) { return c.level !== '없음'; }).slice(0, 3).map(function (c) { return c.name; }).join(', ');
         document.getElementById('askt').textContent = '나는 ' + j.edu[me.edu] + '이고 전공(경력) 분야는 ' + me.field + '야. 관련 실무 경력은 ' +
           (me.career === '0' ? '없어' : me.career === '4' ? '4년 이상이야' : me.career + '년이야') + '. 가진 국가기술자격은 ' +
@@ -493,8 +516,15 @@
       (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject())
         .then(function () { toast('질문을 복사했습니다. 쓰는 AI에 붙여넣으세요.'); }, function () { toast('질문을 길게 눌러 복사해 주세요.'); });
     });
-    try {  //다시 왔을 때 지난번 조건 그대로
-      var was = JSON.parse(get(MEKEY, 'null'));
+    document.getElementById('sendme').addEventListener('click', function () {
+      var q = keys.map(function (k) { return k + '=' + encodeURIComponent(sel(k).value); }).join('&');
+      var u = new URL(root + 'index.html?' + q, location.href).href;
+      (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject())
+        .then(function () { toast('고른 조건이 담긴 링크를 복사했습니다.'); }, function () { toast('링크를 복사하지 못했습니다. 주소창에서 복사해 주세요.'); });
+    });
+    try {  //받은 링크의 조건이 먼저, 없으면 지난번 조건 그대로 (학력별 쪽은 그 학력 그대로)
+      var link = new URLSearchParams(location.search), was = link.get('edu') ? {} : onWho ? null : JSON.parse(get(MEKEY, 'null'));
+      if (link.get('edu')) keys.forEach(function (k) { was[k] = link.get(k) || first[k]; });
       if (was) { keys.forEach(function (k) { sel(k).value = was[k]; if (sel(k).selectedIndex < 0) sel(k).value = first[k]; }); run(); }
     } catch (e) {}
   })();
