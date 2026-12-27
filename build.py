@@ -69,7 +69,7 @@ def load_data():
     data["age_groups"] = [a for a in data["age_groups"] if has(a)]
     #내용이 바뀌면 주소도 바뀌어 브라우저가 옛 화면 파일을 쓰지 않음
     mark = hashlib.md5(data["updated"].encode())
-    for name in ("static/style.css", "static/app.js", "check.py", "data/rounds.json"):
+    for name in ("static/style.css", "static/more.css", "static/app.js", "check.py", "data/rounds.json"):
         with open(name, "rb") as f:
             mark.update(f.read())
     if os.path.exists("data/genrank.json"):
@@ -276,6 +276,8 @@ def page(title, desc, path, body, data, now, noindex=False, og=None):
     robots = "<meta name='robots' content='noindex'>" if noindex else ""
     url = f"{SITE_URL}/{path}"
     root = "../" * path.count("/")
+    #첫 화면과 학력별 쪽은 style.css만, 나머지 쪽은 more.css까지 읽음
+    more = "" if path == "index.html" or path.startswith("who/") else f'<link rel="stylesheet" href="{root}more.css?v={data["ver"]}">'
     nav = [("index.html", "grid", "처음"), ("index.html#omit", "info", "AI가 빠뜨린 말"), ("age/20.html", "sheet", "또래 순위"),
            ("age/20.html#situ", "find", "맞춤 찾기"), ("index.html#about", "list", "데이터 기준"),
            ("compare.html", "vs", "두 개 비교"), ("saved.html", "mark", "보관함")]
@@ -290,7 +292,7 @@ def page(title, desc, path, body, data, now, noindex=False, og=None):
 <meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{esc(url)}">
 <meta property="og:image" content="{SITE_URL}/{og or 'og.png'}"><meta name="twitter:card" content="summary_large_image">
 <script>try{{if(localStorage.getItem('cert-radar-theme')==='dark')document.documentElement.dataset.theme='dark'}}catch(e){{}}</script>
-{FONTS}<link rel="stylesheet" href="{root}style.css?v={data['ver']}">
+{FONTS}<link rel="stylesheet" href="{root}style.css?v={data['ver']}">{more}
 </head><body data-ver="{data['ver']}" data-week="{week_of(data)}" data-built="{esc(data['updated'][:10])}">
 <header class="bar"><div class="barin">
 <a class="brand" href="{root}index.html"><svg viewBox='0 0 24 24' width='24' height='24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' aria-hidden='true'><circle cx='12' cy='12' r='8.5' opacity='.45'/><circle cx='12' cy='12' r='4.5' opacity='.7'/><path d='M12 12L18 6'/><circle cx='15.5' cy='8.5' r='1.6' fill='currentColor' stroke='none'/></svg>{TITLE}</a>
@@ -723,12 +725,13 @@ def home(data, only=None):
     said_so = "".join(f"<li><p>“{esc(a['line'])}”</p><small>{ai_name(a['ai'])}, <a href='{q_link(a['q'])}'>{day(a['week'])} 측정 주 답변</a></small></li>" for a in quotes(info["miss"]))
     body = (f"<div class='dday' id='dday' hidden></div><section class='hero exam'><div class='hl'><h1>AI가 말한 자격증,<br>나는 시험을 볼 수 있을까?</h1>"
             f"<p class='lead'>기사와 산업기사는 필기에 붙어도 응시자격이 안 되면 무효가 됩니다. 원서를 내기 전에 확인하세요.</p>{form}"
+            f"<noscript><p class='nt'>조건을 바꾸려면 자바스크립트가 필요합니다. 학력별 결과는 아래 '다른 학력으로 보기'에서 열 수 있습니다.</p></noscript>"
             f"<div class='score' aria-live='polite'><p class='big num' id='okn'>{count['ok']}<small>/{total}</small></p>"
             f"<p class='say' id='oks'>{ok_say(count, total)}</p></div>"
             f"<div class='near' id='near'>{near(best, edu)}</div></div>"
             f"<div class='hr'><p class='sh'>AI 답변에 많이 나온 순서</p><ol class='exams' id='exams'>{rows}</ol>"
             f"<button type='button' class='allx' id='allx' data-n='{total - EXAMS}'>나머지 {total - EXAMS}개 보기</button>"
-            f"<p class='srcl'>{src}. 응시자격은 국가기술자격법 시행령, 2027년 접수일은 <a class='srcq' href='{esc(data['rounds']['notice'])}'>시행계획 공고</a> 기준입니다.</p></div></section>"
+            f"<p class='srcl'>{src}, 매주 월요일 새로 받습니다. 응시자격은 국가기술자격법 시행령, 2027년 접수일은 <a class='srcq' href='{esc(data['rounds']['notice'])}'>시행계획 공고</a> 기준입니다.</p></div></section>"
             f"<section class='sec omit' id='omit'><h2>AI는 응시 조건을 자주 빠뜨립니다</h2>"
             f"<p class='rule'>기사나 산업기사를 말한 AI 답변 <b class='num'>{hard}편</b> 가운데 <b class='num'>{miss}편</b>은 학력이나 경력 조건이 있다는 말을 하지 않았습니다. {period} 두 질문의 답변 {len(info['answers'])}편을 모두 확인해 셌습니다.</p>"
             f"<div class='box omits'><div><h3>조건을 말하지 않은 답변</h3><ol class='mbars'>{bars}</ol></div>"
@@ -1139,7 +1142,7 @@ def main():
     os.makedirs(f"{OUT}/og")
     os.makedirs(f"{OUT}/age")
     os.makedirs(f"{OUT}/who")
-    for name in ("style.css", "app.js", "og.png"):
+    for name in ("style.css", "more.css", "app.js", "og.png"):
         shutil.copy(f"static/{name}", f"{OUT}/{name}")
     ranks = {age: ranking(data, age)[1] for age in [ALL] + data["age_groups"]}
     OG.clear()

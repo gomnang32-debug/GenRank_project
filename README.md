@@ -72,7 +72,7 @@ db.py        Supabase(PostgREST) 읽기·쓰기
 check.py     응시자격 판정 규칙
 genrank.py   AI 답변 원문 분석, 질문별·AI별 집계와 지난 순위를 data/genrank.json에 저장
 build.py     두 JSON으로 site/ 아래 정적 페이지 생성
-static/      화면 CSS, JS, 기본 공유 이미지
+static/      style.css(첫 화면), more.css(나머지 쪽), app.js, 기본 공유 이미지
 data/        data.json (collect.py가 만드는 이번 주 스냅숏)
 site/        배포되는 결과물
 .github/workflows/update.yml   매주 월요일 01:37(한국 시간) 자동 갱신과 GitHub Pages 배포
