@@ -77,6 +77,7 @@ def load_data():
             text = f.read() + g.read()
         mark.update(text.encode())
         link_answers(data, load_json("data/genrank.json"))
+        data["week"] = max(data["week"], load_json("data/genrank.json")["weeks"][-1])   #AI 데이터만 먼저 갱신된 주도 맞게 표시
     data["ver"] = mark.hexdigest()[:8]
     add_rounds(data)
     data["said"] = said(data)
