@@ -21,7 +21,7 @@
  ],
  "age_notes": {},
  "updated": "2026-12-23T22:40+00:00",
- "error": null,
+ "error": "2026-12-27 갱신 실패: 연결 실패: https://apis.data.go.kr/B490007/qualAcquPtcond/getQualAcquPtcond (timed out)",
  "certs": [
   {
    "code": "7780",
